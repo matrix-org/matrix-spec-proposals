@@ -1,4 +1,4 @@
-# MSCXXXX: User Pronouns v2
+# MSC4592: User Pronouns v2
 
 Many users of Matrix put pronouns in display names. However, that causes screen clutter. This proposal defines a
 standardized pronouns field on top of [MSC4133](https://github.com/matrix-org/matrix-spec-proposals/pull/4133). This
