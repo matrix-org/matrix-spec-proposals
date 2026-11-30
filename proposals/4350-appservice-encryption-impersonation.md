@@ -60,6 +60,13 @@ other non-cross-signed messages under [MSC4153]. If not, then the impersonated
 message is trusted and should be displayed as usual. Clients MAY still choose to
 display an indication that the message is from an impersonator device.
 
+If the impersonator's cross-signing keys aren't trusted (usually due to the keys
+changing after first use), clients should treat it the same way as a normal
+device whose signatures aren't trusted. Specifically, [MSC4153] suggests
+flagging such changes and requiring the local user to acknowledge the change
+before allowing sending messages. Clients don't need to flag each impersonatable
+device separately; acking the change once on the impersonator device is enough.
+
 The requirement for cross-signing means that bridges will have to get double
 puppeting devices verified, either by asking for the user's recovery key, or
 having the user upload a signature themselves.
