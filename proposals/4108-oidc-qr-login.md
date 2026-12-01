@@ -158,7 +158,7 @@ NOT proceed to step 2 or send `m.login.protocol`, until step 7 of [MSC4388] has 
 secure channel.
 
 The existing device determines which "login protocols" are available for the new device to use. Currently this can
-only be `device_authorization_grant`, meaning the homeserver supports the
+only be `m.device_authorization_grant`, meaning the homeserver supports the
 `urn:ietf:params:oauth:grant-type:device_code` grant type.
 
 If that grant type is available, then the existing device informs the new device by sending the `m.login.protocols` message with the
@@ -169,7 +169,7 @@ homeserver specified:
 ```json
 {
     "type": "m.login.protocols",
-    "protocols": ["device_authorization_grant"],
+    "protocols": ["m.device_authorization_grant"],
     "base_url": "https://synapse-oidc.lab.element.dev"
 }
 ```
@@ -192,12 +192,12 @@ it can inform the user that the feature is not available before any QR is genera
 #### 2. New device checks if it can use an available protocol
 
 Having received the `m.login.protocols` message, the new device selects a protocol that it supports from those listed in
-`protocols`, ignoring any that it does not recognise. Currently the only protocol defined is `device_authorization_grant`.
-If none of the offered protocols is supported by the new device then it MUST send an `m.login.failure` with reason
-`unsupported_protocol` and stop.
+`protocols`, ignoring any that it does not recognise. Currently the only protocol defined is
+`m.device_authorization_grant`. If none of the offered protocols is supported by the new device then it MUST send an
+`m.login.failure` with reason `m.unsupported_protocol` and stop.
 
 Otherwise, the new device then undertakes steps to determine if it is able to work with the homeserver using the selected
-protocol. For `device_authorization_grant` the steps are as follows:
+protocol. For `m.device_authorization_grant` the steps are as follows:
 
 - checks that the homeserver has the OAuth 2.0 API available by [`GET /_matrix/client/v1/auth_metadata`](https://spec.matrix.org/v1.15/client-server-api/#server-metadata-discovery) on the homeserver [base URL]
 
@@ -270,10 +270,10 @@ protocol. For `device_authorization_grant` the steps are as follows:
 
 At this point the new device knows that, subject to the user consenting, it should be able to complete the login.
 
-#### 3. New device informs existing device that it wants to use the `device_authorization_grant`
+#### 3. New device informs existing device that it wants to use the `m.device_authorization_grant`
 
 The new device sends the `verification_uri` and, if present, the `verification_uri_complete` over to the existing device and
-indicates that it wants to use protocol `device_authorization_grant` and that it will be authenticating as the Matrix
+indicates that it wants to use protocol `m.device_authorization_grant` and that it will be authenticating as the Matrix
 device with ID `device_id` (i.e. it will be requesting the [OAuth 2.0 API scope](https://spec.matrix.org/v1.16/client-server-api/#login-flow)
 containing the specified device ID):
 
@@ -282,7 +282,7 @@ containing the specified device ID):
 ```json
 {
     "type": "m.login.protocol",
-    "protocol": "device_authorization_grant",
+    "protocol": "m.device_authorization_grant",
     "verification_uri": "https://auth-oidc.lab.element.dev/link",
     "verification_uri_complete": "https://auth-oidc.lab.element.dev/link?code=123456",
     "device_id": "ABCDEFGH"
@@ -309,17 +309,17 @@ sequenceDiagram
         note over E: Existing device waits for user to enter CheckCode<br>and confirm secure channel from MSC4388 step 7
         note over E: If user entered correct CheckCode<br>and confirms checkmark then existing device now trusts the channel
         note over E: 1) Existing device sends m.login.protocols message
-        E->>HS: SecureSend({"type":"m.login.protocols", "protocols":["device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"})
-        HS->>N: SecureReceive() => {"type":"m.login.protocols", "protocols":["device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"}
+        E->>HS: SecureSend({"type":"m.login.protocols", "protocols":["m.device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"})
+        HS->>N: SecureReceive() => {"type":"m.login.protocols", "protocols":["m.device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"}
         note over N: New device uses the base_url from the message for the login
 
     #else if Existing device scanned QR code
     #    note over E: Existing device completes MSC4388 step 6 - it now trusts the channel
     #    note over E: Existing device displays checkmark and CheckCode from MSC4388
     #    note over E: 1) Existing device sends m.login.protocols message
-    #    E->>HS: SecureSend({"type":"m.login.protocols", "protocols":["device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"})
+    #    E->>HS: SecureSend({"type":"m.login.protocols", "protocols":["m.device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"})
     #    note over N: New device waits for user to enter CheckCode and confirm secure channel from MSC4388 step 7.<br>It may receive but MUST NOT send until then
-    #    HS->>N: SecureReceive() => {"type":"m.login.protocols", "protocols":["device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"}
+    #    HS->>N: SecureReceive() => {"type":"m.login.protocols", "protocols":["m.device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"}
     #    note over N: If user enters the correct CheckCode and confirms checkmark<br>then new device now trusts the channel, and uses the homeserver provided
     end
 
@@ -334,21 +334,21 @@ sequenceDiagram
         N->>+HS: POST /auth/device client_id=xyz&scope=openid+urn:matrix:client:api:*+urn:matrix:client:device:ABCDEFGH...
         HS->>-N: 200 OK {"user_code": "123456",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"expires_in": 120000, "device_code": "XYZ", "interval": 1}
         note over N: 3) New device informs existing device of choice of protocol:
-        N->>HS: SecureSend({"type": "m.login.protocol", "protocol": "device_authorization_grant",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"verification_uri": ..., "device_id": "ABCDEFGH"})
+        N->>HS: SecureSend({"type": "m.login.protocol", "protocol": "m.device_authorization_grant",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"verification_uri": ..., "device_id": "ABCDEFGH"})
 
     deactivate N
     end
 
     rect rgba(0,255,0, 0.1)
-        HS->>E: SecureReceive() => {"type": "m.login.protocol", "protocol": "device_authorization_grant",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"verification_uri": ..., "device_id": "ABCDEFGH"}
+        HS->>E: SecureReceive() => {"type": "m.login.protocol", "protocol": "m.device_authorization_grant",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"verification_uri": ..., "device_id": "ABCDEFGH"}
     end
 
     rect rgba(0,255,0, 0.1)
     note over E: Existing device checks that requested protocol is supported
 
     alt if requested protocol is not valid
-        E->>HS: SecureSend({"type":"m.login.failure", "reason":"unsupported_protocol",<br>"homeserver": "matrix.org"})
-        HS->>N: SecureReceive({"type":"m.login.failure", "reason":"unsupported_protocol",<br>"homeserver": "matrix.org"})
+        E->>HS: SecureSend({"type":"m.login.failure", "reason":"m.unsupported_protocol",<br>"homeserver": "matrix.org"})
+        HS->>N: SecureReceive({"type":"m.login.failure", "reason":"m.unsupported_protocol",<br>"homeserver": "matrix.org"})
     end
     end
 ```
@@ -368,8 +368,8 @@ sequenceDiagram
     #    note over E: Existing device waits for user to enter CheckCode<br>and confirm secure channel from MSC4388 step 7
     #    note over E: If user entered correct CheckCode<br>and confirms checkmark then existing device now trusts the channel
     #    note over E: 1) Existing device sends m.login.protocols message
-    #    E->>HS: SecureSend({"type":"m.login.protocols", "protocols":["device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"})
-    #    HS->>N: SecureReceive() => {"type":"m.login.protocols", "protocols":["device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"}
+    #    E->>HS: SecureSend({"type":"m.login.protocols", "protocols":["m.device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"})
+    #    HS->>N: SecureReceive() => {"type":"m.login.protocols", "protocols":["m.device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"}
     #    note over N: New device uses the base_url from the message for the login
 
     rect rgba(255,0,0, 0.1)
@@ -377,9 +377,9 @@ sequenceDiagram
         note over E: Existing device completes MSC4388 step 6 - it now trusts the channel
         note over E: Existing device displays checkmark and CheckCode from MSC4388
         note over E: 1) Existing device sends m.login.protocols message
-        E->>HS: SecureSend({"type":"m.login.protocols", "protocols":["device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"})
+        E->>HS: SecureSend({"type":"m.login.protocols", "protocols":["m.device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"})
         note over N: New device waits for user to enter CheckCode and confirm secure channel from MSC4388 step 7.<br>It may receive but MUST NOT send until then
-        HS->>N: SecureReceive() => {"type":"m.login.protocols", "protocols":["device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"}
+        HS->>N: SecureReceive() => {"type":"m.login.protocols", "protocols":["m.device_authorization_grant"],<br> "base_url": "https://matrix-client.matrix.org"}
         note over N: If user enters the correct CheckCode and confirms checkmark<br>then new device now trusts the channel, and uses the homeserver provided
     end
 
@@ -394,21 +394,21 @@ sequenceDiagram
         N->>+HS: POST /auth/device client_id=xyz&scope=openid+urn:matrix:client:api:*+urn:matrix:client:device:ABCDEFGH...
         HS->>-N: 200 OK {"user_code": "123456",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"expires_in": 120000, "device_code": "XYZ", "interval": 1}
         note over N: 3) New device informs existing device of choice of protocol:
-        N->>HS: SecureSend({"type": "m.login.protocol", "protocol": "device_authorization_grant",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"verification_uri": ..., "device_id": "ABCDEFGH"})
+        N->>HS: SecureSend({"type": "m.login.protocol", "protocol": "m.device_authorization_grant",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"verification_uri": ..., "device_id": "ABCDEFGH"})
 
     deactivate N
     end
 
     rect rgba(0,255,0, 0.1)
-        HS->>E: SecureReceive() => {"type": "m.login.protocol", "protocol": "device_authorization_grant",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"verification_uri": ..., "device_id": "ABCDEFGH"}
+        HS->>E: SecureReceive() => {"type": "m.login.protocol", "protocol": "m.device_authorization_grant",<br>"verification_uri_complete": "https://id.matrix.org/device/abcde",<br>"verification_uri": ..., "device_id": "ABCDEFGH"}
     end
 
     rect rgba(0,255,0, 0.1)
     note over E: Existing device checks that requested protocol is supported
 
     alt if requested protocol is not valid
-        E->>HS: SecureSend({"type":"m.login.failure", "reason":"unsupported_protocol",<br>"homeserver": "matrix.org"})
-        HS->>N: SecureReceive({"type":"m.login.failure", "reason":"unsupported_protocol",<br>"homeserver": "matrix.org"})
+        E->>HS: SecureSend({"type":"m.login.failure", "reason":"m.unsupported_protocol",<br>"homeserver": "matrix.org"})
+        HS->>N: SecureReceive({"type":"m.login.failure", "reason":"m.unsupported_protocol",<br>"homeserver": "matrix.org"})
     end
     end
 ```
@@ -425,14 +425,14 @@ have performed step 7 before replying with `m.login.protocol`.
 On receipt of the `m.login.protocol` message, the existing device first checks
 that the requested `protocol` is one that it offered in its `m.login.protocols` message and that it supports. If it is
 not, for example because the new device requested a protocol that the existing device does not recognise, then the
-existing device MUST reject the request with an `m.login.failure` with reason `unsupported_protocol` and stop:
+existing device MUST reject the request with an `m.login.failure` with reason `m.unsupported_protocol` and stop:
 
 *Existing device => New device via secure channel*
 
 ```json
 {
     "type": "m.login.failure",
-    "reason": "unsupported_protocol"
+    "reason": "m.unsupported_protocol"
 }
 ```
 
@@ -442,14 +442,14 @@ If the protocol is acceptable, the existing device then asserts that there is no
 and expecting to receive an HTTP 404 response.
 
 If the device already exists then the login request should be rejected with an `m.login.failure` with reason
-`device_already_exists`:
+`m.device_already_exists`:
 
 *Existing device => New device via secure channel*
 
 ```json
 {
     "type": "m.login.failure",
-    "reason": "device_already_exists"
+    "reason": "m.device_already_exists"
 }
 ```
 
@@ -468,26 +468,26 @@ device know that the consent process is in progress:
 ```
 
 If the URI could not be opened (e.g. unsupported URI scheme, no browser available) then the existing device sends an
-`m.login.failure` with reason `unable_to_open_verification_uri`:
+`m.login.failure` with reason `m.unable_to_open_verification_uri`:
 
 *Existing device => New device via secure channel*
 
 ```json
 {
     "type": "m.login.failure",
-    "reason": "unable_to_open_verification_uri"
+    "reason": "m.unable_to_open_verification_uri"
 }
 ```
 
 If the user denies permission to open the browser then the existing device sends an `m.login.failure` with reason
-`user_cancelled`:
+`m.user_cancelled`:
 
 *Existing device => New device via secure channel*
 
 ```json
 {
     "type": "m.login.failure",
-    "reason": "user_cancelled"
+    "reason": "m.user_cancelled"
 }
 ```
 
@@ -542,7 +542,7 @@ sequenceDiagram
         E->>HS: GET /_matrix/client/v3/devices/{device_id}
         alt device already exists
             HS->>E: 200 OK
-            E->>N: SecureSendReceive({ "type": "m.login.failure", "reason": "device_already_exists" })
+            E->>N: SecureSendReceive({ "type": "m.login.failure", "reason": "m.device_already_exists" })
         else device not found
             HS->>E: 404 Not Found
             E->>UA: Existing device opens <br>verification_uri_complete (with fallback to verification_uri)<br> in the system web browser/ASWebAuthenticationSession:
@@ -550,9 +550,9 @@ sequenceDiagram
             alt URI opened
                 E->>HS: SecureSend({"type":"m.login.protocol_accepted"})
             else user cancelled
-                E->>N: SecureSendReceive({"type":"m.login.failure", "reason":"user_cancelled"})
+                E->>N: SecureSendReceive({"type":"m.login.failure", "reason":"m.user_cancelled"})
             else
-                E->>N: SecureSendReceive({"type":"m.login.failure", "reason":"unable_to_open_verification_uri"})
+                E->>N: SecureSendReceive({"type":"m.login.failure", "reason":"m.unable_to_open_verification_uri"})
             end
         end
         par
@@ -579,7 +579,7 @@ sequenceDiagram
                     N->>E: SecureSendReceive({"type":"m.login.declined"})
                 else expired
                     HS-->>N: 400 Bad Request {"error": "expired_token"}
-                    N->>E: SecureSendReceive({"type":"m.login.failure", "reason": "authorization_expired"})
+                    N->>E: SecureSendReceive({"type":"m.login.failure", "reason": "m.authorization_expired"})
                 end
             end
         end
@@ -606,14 +606,14 @@ device online with the corresponding `device_id` (from the `m.login.protocol` me
 [GET /_matrix/client/v3/devices/<device_id>](https://spec.matrix.org/v1.9/client-server-api/#get_matrixclientv3devicesdeviceid)
 and expecting to receive an HTTP 200 response. If the device isn't immediately visible, it can repeat the `GET`
 request for up to 10 seconds to allow for any latency. If no device is found within that time, the existing device
-MUST NOT share any secrets. It sends an `m.login.failure` with reason `device_not_found` and stops:
+MUST NOT share any secrets. It sends an `m.login.failure` with reason `m.device_not_found` and stops:
 
 *Existing device => New device via secure channel*
 
 ```json
 {
     "type": "m.login.failure",
-    "reason": "device_not_found"
+    "reason": "m.device_not_found"
 }
 ```
 
@@ -698,7 +698,7 @@ activate HS
             alt is device not found
               note over E: We should wait and retry for 10 seconds
               HS->>E: 404 Not Found
-              E->>N: SecureSendReceive({ "type": "m.login.failure", "reason": "device_not_found" })
+              E->>N: SecureSendReceive({ "type": "m.login.failure", "reason": "m.device_not_found" })
             else is device found
               HS->>E: 200 OK
 deactivate HS
@@ -732,11 +732,17 @@ those fields, so that future MSCs can extend them. For example, an unrecognised 
 ignored rather than causing the whole message to be rejected. Where a value cannot simply be ignored, such as an
 unrecognised `reason` in `m.login.failure`, clients MUST fall back to handling it generically.
 
+The login protocol identifiers used in `protocols` and `protocol`, and the `reason` values used in `m.login.failure`,
+follow the
+[Common Namespaced Identifier Grammar](https://spec.matrix.org/v1.19/appendices/#common-namespaced-identifier-grammar).
+The `m.` prefix is reserved for values defined by the Matrix specification. Any other values MUST NOT use the `m.`
+prefix and SHOULD instead use the reverse domain name convention, e.g. `org.example.my_protocol`.
+
 ### `m.login.protocols`
 
 - Sent by: existing device.
 - Purpose: to state the homeserver and the available protocols for signing in. At the moment only
-  `device_authorization_grant` is supported
+  `m.device_authorization_grant` is supported
 
 This is always the first message sent over the secure channel and is sent regardless of which device generated the QR
 code, including when the new device scanned the QR code and so already knows the homeserver base URL.
@@ -746,7 +752,7 @@ Fields:
 |Field|Type||
 |--- |--- |--- |
 |`type`|required `string`|`m.login.protocols`|
-|`protocols`|required `string[]`|Array of: one of: `device_authorization_grant` |
+|`protocols`|required `string[]`|Array of: one of: `m.device_authorization_grant` |
 |`base_url`|required `string`|The [base URL] of the Matrix homeserver for client-server connections|
 
 Example:
@@ -754,7 +760,7 @@ Example:
 ```json
 {
     "type": "m.login.protocols",
-    "protocols": ["device_authorization_grant"],
+    "protocols": ["m.device_authorization_grant"],
     "base_url": "https://matrix-client.matrix.org"
 }
 ```
@@ -769,24 +775,25 @@ Fields:
 |Field|Type||
 |--- |--- |--- |
 |`type`|required `string`|`m.login.protocol`|
-|`protocol`|required `string`|One of: `device_authorization_grant`|
+|`protocol`|required `string`|One of: `m.device_authorization_grant`|
 |`device_id`|required `string`|The device ID that the new device will use|
-|`verification_uri`|required `string` where `protocol` is `device_authorization_grant`|The `verification_uri` from the RFC8628 Device Authorization Response that the new device received from the homeserver|
-|`verification_uri_complete`|`string` where `protocol` is `device_authorization_grant`|The `verification_uri_complete` from the RFC8628 Device Authorization Response that the new device received from the homeserver, if present|
+|`verification_uri`|required `string` where `protocol` is `m.device_authorization_grant`|The `verification_uri` from the RFC8628 Device Authorization Response that the new device received from the homeserver|
+|`verification_uri_complete`|`string` where `protocol` is `m.device_authorization_grant`|The `verification_uri_complete` from the RFC8628 Device Authorization Response that the new device received from the homeserver, if present|
 
 The fields that are present, other than `type`, `protocol` and `device_id`, depend on the value of `protocol`. This
 follows the same pattern as other Matrix structures that are keyed on a discriminator field, such as `msgtype` in
 `m.room.message` or `type` in a User-Interactive Authentication dict. A future MSC adding a login protocol would define a
 new `protocol` value and the protocol-specific fields that accompany it. The `protocol` MUST be one offered in
-`m.login.protocols`; otherwise the existing device responds with an `m.login.failure` with reason `unsupported_protocol`,
-as described in [step 4](#4-existing-device-checks-protocol-and-device_id-and-accepts-protocol-to-use).
+`m.login.protocols`; otherwise the existing device responds with an `m.login.failure` with reason
+`m.unsupported_protocol`, as described in
+[step 4](#4-existing-device-checks-protocol-and-device_id-and-accepts-protocol-to-use).
 
 Example:
 
 ```json
 {
     "type": "m.login.protocol",
-    "protocol": "device_authorization_grant",
+    "protocol": "m.device_authorization_grant",
     "verification_uri": "...",
     "verification_uri_complete": "https://id.matrix.org/device/abcde",
     "device_id": "ABCDEFGH"
@@ -817,7 +824,7 @@ Fields:
 |Field|Type||
 |--- |--- |--- |
 |`type`|required `string`|`m.login.failure`|
-|`reason`|required `string`| One of: <table> <tr> <td><strong>Value</strong> </td> <td><strong>Description</strong> </td> </tr><tr> <td><code>authorization_expired</code> </td> <td>The Device Authorization Grant expired</td> </tr> <tr> <td><code>device_already_exists</code> </td> <td>The device ID specified by the new client already exists in the Homeserver provided device list</td> </tr><tr><td><code>device_not_found</code></td><td>The new device is not present in the device list as returned by the Homeserver</td></tr><tr><td><code>unexpected_message_received</code></td><td>Sent by either device to indicate that they received a message of a type that they weren't expecting</td></tr><tr><td><code>unsupported_protocol</code></td><td>Sent by a device where no suitable protocol is available or the requested protocol is not supported</td></tr><tr><td><code>user_cancelled</code></td><td>Sent by either new or existing device to indicate that the user has cancelled the login</td></tr><tr><td><code>unable_to_open_verification_uri</code></td><td>Sent by existing device to indicate that it was unable to open the `verification_uri_complete` (or `verification_uri`)</td></tr></table>|
+|`reason`|required `string`| One of: <table> <tr> <td><strong>Value</strong> </td> <td><strong>Description</strong> </td> </tr><tr> <td><code>m.authorization_expired</code> </td> <td>The Device Authorization Grant expired</td> </tr> <tr> <td><code>m.device_already_exists</code> </td> <td>The device ID specified by the new client already exists in the Homeserver provided device list</td> </tr><tr><td><code>m.device_not_found</code></td><td>The new device is not present in the device list as returned by the Homeserver</td></tr><tr><td><code>m.unexpected_message_received</code></td><td>Sent by either device to indicate that they received a message of a type that they weren't expecting</td></tr><tr><td><code>m.unsupported_protocol</code></td><td>Sent by a device where no suitable protocol is available or the requested protocol is not supported</td></tr><tr><td><code>m.user_cancelled</code></td><td>Sent by either new or existing device to indicate that the user has cancelled the login</td></tr><tr><td><code>m.unable_to_open_verification_uri</code></td><td>Sent by existing device to indicate that it was unable to open the `verification_uri_complete` (or `verification_uri`)</td></tr></table>|
 |`homeserver`|`string`| When the existing device is sending this it can include the [server name] of the Matrix homeserver so that the new device can at least save the user the hassle of typing it in|
 
 Example:
@@ -825,7 +832,7 @@ Example:
 ```json
 {
     "type":"m.login.failure",
-    "reason": "unsupported_protocol",
+    "reason": "m.unsupported_protocol",
     "homeserver": "matrix.org"
 }
 ```
@@ -964,7 +971,7 @@ may need to re-authenticate on the new device.
 
 Note that this proposal already includes the `m.login.protocols` negotiation step, so the mechanism is extensible: a
 future MSC could add an Authorization Code Grant protocol (in whichever shape proves most useful) alongside
-`device_authorization_grant` without a breaking change. There is therefore no need to choose between the grants now.
+`m.device_authorization_grant` without a breaking change. There is therefore no need to choose between the grants now.
 
 ### Alternative method of secret sharing
 
@@ -1034,7 +1041,7 @@ The motivation for this is to focus on tackling the UX pain point around device 
 scope of this MSC. It is already very big.
 
 A future MSC could propose a "login protocol" variant that works without secret sharing. For example a
-`device_authorization_grant_without_secrets` protocol being offered in `m.login.protocols`.
+`m.device_authorization_grant_without_secrets` protocol being offered in `m.login.protocols`.
 
 ### Incorporate MSC4198 `login_hint`
 
@@ -1047,7 +1054,7 @@ This could be achieved by adding an optional `login_hint` field to the `m.login.
 ```json
 {
     "type": "m.login.protocols",
-    "protocols": ["device_authorization_grant"],
+    "protocols": ["m.device_authorization_grant"],
     "base_url": "https://matrix-client.matrix.org",
     "login_hint": "mxid:@alice:matrix.org"
 }
@@ -1091,7 +1098,7 @@ Conceptually the existing device could either supply the new device with some ki
 server with the Device Authorization Request, or the existing device could inform the homeserver of its intent to help
 the new device sign in (and somehow bind to that specific device).
 
-This could be implemented as a new login protocol variant (e.g. `endorsed_device_authorization_grant`) rather than a
+This could be implemented as a new login protocol variant (e.g. `m.endorsed_device_authorization_grant`) rather than a
 change to the existing one, negotiated by name through the `m.login.protocols` message that this proposal already
 defines.
 
