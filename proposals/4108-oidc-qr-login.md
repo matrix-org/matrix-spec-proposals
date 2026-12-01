@@ -993,6 +993,11 @@ Against:
   chance of other devices seeing the new device as unverified, incorrectly prompting the user to verify the device that
   will soon be verified.
 
+See also [MSC4386], which proposes a similar approach for device verification: rather than the new device requesting
+each secret individually once verification has finished, the secrets are sent together in a single
+`m.key.verification.secrets` message before the verification completes. The `secrets` object of that message has the
+same shape as the one in [`m.login.secrets`](#mloginsecrets), being keyed by the identifiers used in secret storage.
+
 ### Proof of possession of the new device's key
 
 As described under [Device ID confusion](#device-id-confusion), the existing device's checks bind the shared secrets to
@@ -1342,4 +1347,5 @@ This MSC builds on:
 [Device Authorization Response]: https://datatracker.ietf.org/doc/html/rfc8628#section-3.2
 [dynamic client registration]: https://spec.matrix.org/v1.15/client-server-api/#client-registration
 [MSC4198]: https://github.com/matrix-org/matrix-spec-proposals/pull/4198 "MSC4198: Usage of OIDC login_hint"
+[MSC4386]: https://github.com/matrix-org/matrix-spec-proposals/pull/4386 "MSC4386: Automatically sharing secrets after device verification"
 [Authorization Code Grant alternative]: #use-the-authorization-code-grant-instead-of-the-device-authorization-grant
