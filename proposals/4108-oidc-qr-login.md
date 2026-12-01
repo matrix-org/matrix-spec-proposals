@@ -493,8 +493,9 @@ If the user denies permission to open the browser then the existing device sends
 
 #### 5. User is asked by homeserver to consent on existing device
 
-The user is then prompted to consent by the homeserver; they may be prompted to undertake additional actions such as
-2FA, but this is all handled within the browser. Note that the existing device does not see the new access token —
+In the browser that the existing device opened in step 4, the homeserver prompts the user to consent to the sign in.
+They may also be prompted to undertake additional actions such as 2FA. All of this takes place within that browser
+rather than in the existing device's Matrix client. Note that the existing device does not see the new access token —
 this is one of the benefits of the OAuth 2.0 API.
 
 #### 6. New device waits for approval from homeserver
