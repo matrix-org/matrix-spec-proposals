@@ -29,6 +29,9 @@ The [`m.ignored_user_list` account data event][ignore-spec] is extended such tha
   // When the mode is "hard", the traditional ignore behaviour is applied (i.e. events are
   // completely hidden).
   // When the mode is soft, events are still sent to clients by the server.
+  //
+  // If unrecognised, the value is treated as "hard",
+  // to avoid unintentionally over-relaxing the ignore.
   "mode": "soft",
   // Any overrides to "mode" (or any future ignore metadata) on a per-room basis.
   // If a room's ID is not a key of this object, it should use the top-level metadata.
