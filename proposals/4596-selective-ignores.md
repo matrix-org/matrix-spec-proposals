@@ -5,7 +5,7 @@ sends any events from the ignored user through `/sync`, their messages are hidde
 and you cannot fetch individual events from them, nor view context of events they sent.
 
 [MSC4406: `M_SENDER_IGNORED` error code][MSC4406] improved a situation where an ignored user is
-replied to by another user, but and [MSC4584: Soft-ignoring][MSC4584] introduces a new mechanism
+replied to by another user, and [MSC4584: Soft-ignoring][MSC4584] introduces a new mechanism
 that resolves the "self-blinded moderator" problem, but is rather broad in scope
 (but more powerful).
 
