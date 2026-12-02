@@ -1,0 +1,35 @@
+# MSC4592: User Pronouns v2
+
+Many users of Matrix put pronouns in display names. However, that causes screen clutter. This proposal defines a
+standardized pronouns field on top of [MSC4133](https://github.com/matrix-org/matrix-spec-proposals/pull/4133). This
+replaces MSC4247.
+
+## Proposal
+
+Profiles MAY have an optional `m.pronouns` field. Within it should be a string `summary` containing the text for clients
+to display. These fields can be fetched through the [profile API
+endpoints](https://spec.matrix.org/v1.19/client-server-api/#profiles).
+
+### Example
+
+```json
+{ 
+    "avatar_url": "…", "displayname": "…",
+    "m.pronouns": {
+        "summary": "it/she/they"
+    }
+}
+```
+
+
+## Potential issues
+
+Users may be able to put abusive content in the `summary`.
+
+## Security issues
+
+None
+
+## Unstable prefix
+
+Clients wishing to implement this early should use `com.girlkisserwx.pronouns`.
