@@ -8,7 +8,7 @@ replaces MSC4247.
 
 Profiles MAY have an optional `m.pronouns` field. Within it should be a string `summary` containing the text for clients
 to display. These fields can be fetched through the [profile API
-endpoints](https://spec.matrix.org/unstable/client-server-api/#profiles).
+endpoints](https://spec.matrix.org/v1.19/client-server-api/#profiles).
 
 ### Example
 
@@ -24,11 +24,11 @@ endpoints](https://spec.matrix.org/unstable/client-server-api/#profiles).
 
 ## Potential issues
 
-Some users may not want to publish pronouns to others, though this is out of scope.
+Users may be able to put abusive content in the `summary`.
 
 ## Security issues
 
-Potential for abusive content in the `summary` of pronouns.
+None
 
 ## Unstable prefix
 
