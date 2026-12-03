@@ -2,6 +2,9 @@
 Currently profiles in Matrix are defined by `m.room.member` state events, and
 there is no easy way to have different profiles per message.
 
+The [Use cases](#use-cases) section goes into more detail on why one would want
+to do this.
+
 ## Proposal
 The proposed solution is a new field called `m.per_message_profile`, which
 contains a displayname and/or avatar URL to override the default profile,
@@ -37,6 +40,12 @@ include the per-message profile object in `m.new_content` when sending edits
 and read it when receiving edits. Including the per-message profile object in
 the edit fallback at the top level is not necessary, as all clients that support
 per-message profiles can be assumed to support edits.
+
+As there are multiple distinct use cases, per-message profiles can not be used
+to infer any particular relationships between profiles or with the host user.
+For example, it is not safe to assume that every profile is a distinct human,
+nor that every profile is a different persona of the same human. Defining such
+relationships is out of scope for this MSC.
 
 ### Field limits
 After JSON decoding, `id` and `displayname` MUST be at most 255 bytes of UTF-8
