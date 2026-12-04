@@ -30,14 +30,14 @@ Each WebSocket message is a JSON object. Two message types are defined.
 	"data": {
 		"id": "ed6f7005-77db-4fc0-8644-9ac18120cd40",
 		"type": "m.rpc.activity",
-		"name": "Super Tux Kart",
-		"state": "Playing",
-		"details": "Character: Tux",
+		"name": "Cool Open World RPG Game",
+		"state": "Singleplayer",
+		"details": "Normal world",
 		"expiry": 1789566446997
 	},
 	"app_id": {
 		"id": "0fbaf247-2e0c-4bae-be93-5f40aa71e604",
-		"name": "Super Tux Kart"
+		"name": "Cool Open World RPG Game"
 	}
 }
 ```
@@ -55,7 +55,7 @@ Each WebSocket message is a JSON object. Two message types are defined.
 	},
 	"app_id": {
 		"id": "0fbaf247-2e0c-4bae-be93-5f40aa71e604",
-		"name": "Super Tux Kart"
+		"name": "Cool Open World RPG Game"
 	}
 }
 ```
@@ -104,6 +104,29 @@ Example with OpenID:
 }
 ```
 
+### MediaURL
+
+A **MediaURL** is a string identifying an image. It MUST be either:
+
+- an `mxc://` URL that has already been uploaded to a homeserver, or
+- a [data URL](https://www.rfc-editor.org/rfc/rfc2397) of the form
+  `data:image/<subtype>;base64,<data>`.
+
+Only raster image types are permitted: `image/png`, `image/jpeg`, `image/gif`,
+and `image/webp`. Clients MUST reject `image/svg+xml`, `text/html`, and any
+other scriptable or non-image type. The decoded content MUST NOT exceed 32 KiB,
+and any `data:` URL MUST also fit within the homeserver's overall profile size
+limit (see [MSC4133](https://github.com/matrix-org/matrix-spec-proposals/pull/4133),
+which bounds the profile at 64 KiB).
+
+A `data:` URL is only valid in presence data that a local app sends to the
+client over the transport described above. When a client receives a MediaURL
+containing a `data:` URL, it MUST upload the decoded content to its
+homeserver's media repository and MUST use the resulting `mxc://` URL in place
+of the `data:` URL. Clients MUST NOT write a `data:` URL into the `m.rpc`
+profile field. Sender clients SHOULD reuse previously uploaded media rather
+than re-uploading it on every update.
+
 ### PresenceDataObject
 
 Contains the following fields:
@@ -122,8 +145,8 @@ Contains the following fields:
 - **`details`**. Additional details (e.g., "Chapter 3"). Optional.
 - **`since`**. Unix timestamp (milliseconds) of when the activity started. Optional. If present, clients SHOULD display elapsed time.
 - **`until`**. Unix timestamp (milliseconds) of when the current activity will end or change (e.g., when a match ends). Optional. If present, clients SHOULD display time remaining. If both `since` and `until` are present, clients SHOULD render a progress bar.
-- **`large_icon_url`**. Optional MXC URL of a large icon. Implementations SHOULD reuse previously uploaded icons rather than re-uploading on every update.
-- **`small_icon_url`**. Optional MXC URL of a small icon (e.g., a status indicator). Requires `large_icon_url` to be present.
+- **`large_icon_url`**. Optional **MediaURL** of a large icon.
+- **`small_icon_url`**. Optional **MediaURL** of a small icon (e.g., a status indicator). Requires `large_icon_url` to be present.
 - **`large_icon_tooltip`**. Optional tooltip text for the large icon. Requires `large_icon_url` to be present.
 - **`small_icon_tooltip`**. Optional tooltip text for the small icon. Requires `small_icon_url` to be present.
 
@@ -133,7 +156,7 @@ Contains the following fields:
 - **`artist`**. Optional artist name.
 - **`album`**. Optional album name.
 - **`player_name`**. Optional player name (e.g., "YouTube Music").
-- **`cover_url`**. Optional MXC URL of album or track cover art. Implementations SHOULD reuse previously uploaded URLs.
+- **`cover_url`**. Optional **MediaURL** of album or track cover art.
 - **`progress`**. Optional object containing:
   - **`since`**. Unix timestamp (milliseconds) of when this track started playing.
   - **`until`**. Unix timestamp (milliseconds) of when this track will end playing.
@@ -165,7 +188,7 @@ Content-Type: application/json
 			"id": "56ac2b4a-8ba3-46de-88d1-66886af12a3a",
 			"type": "m.rpc.activity",
 			"expiry": 1789570579430,
-			"name": "Minecraft",
+			"name": "Voxel Sandbox Game",
 			"state": "Playing on a server",
 			"details": "Overworld",
 			"since": 1789570159430,
@@ -206,7 +229,7 @@ Clients MAY re-fetch more frequently and MAY use a shorter poll interval while p
 			"id": "56ac2b4a-8ba3-46de-88d1-66886af12a3a",
 			"type": "m.rpc.activity",
 			"expiry": 1789570579430,
-			"name": "Minecraft",
+			"name": "Voxel Sandbox Game",
 			"state": "Playing on a server",
 			"details": "Overworld",
 			"since": 1789570159430,
@@ -222,9 +245,9 @@ Clients MAY re-fetch more frequently and MAY use a shorter poll interval while p
 		{
 			"id": "2020f5b6-a12d-4d39-832b-35ba35b13fc7",
 			"type": "m.rpc.music",
-			"track": "Hated by Life",
-			"artist": "Iori Kanzaki",
-			"player_name": "YouTube Music",
+			"track": "Some Track",
+			"artist": "Music Artist",
+			"player_name": "Music App",
 			"cover_url": "mxc://example.com/2020f5b6-a12d-4d39-832b-35ba35b13fc7",
 			"progress": {
 				"since": 1789572366500,
@@ -232,8 +255,8 @@ Clients MAY re-fetch more frequently and MAY use a shorter poll interval while p
 			},
 			"buttons": [
 				{
-					"label": "YT Music",
-					"url": "https://music.youtube.com/watch?v=N2A2VZTl9X0"
+					"label": "Music Platform",
+					"url": "https://music.example.com/track/12345678"
 				}
 			]
 		}
@@ -250,6 +273,9 @@ Users may not wish to share their activity information. This feature SHOULD be t
 Clients MUST prompt before navigating to any button URL. For buttons with `request_openid: true`, the prompt MUST additionally warn about the risks of OpenID requests.
 
 The opaque identifier used in the Unix socket path MUST NOT be directly traceable to the user's Matrix ID. A salted hash (e.g., HMAC-SHA256) of the Matrix user ID SHOULD be used instead.
+
+Presence entries may contain inline images that a local app supplies as `data:` URLs. Clients MUST restrict these to the raster image types listed under [MediaURL](#mediaurl), reject scriptable content such as SVG, and enforce both the decoded size limit and the homeserver's overall profile size limit. This is important because the `m.rpc` field is federated to and rendered by other users' clients.
+
 ## Alternatives
 - [MSC4320](https://github.com/matrix-org/matrix-spec-proposals/pull/4320): an alternative approach to rich presence in Matrix.
 - Extending existing presences to transmit rich presence data
