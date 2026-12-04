@@ -57,7 +57,8 @@ response MUST include 1x ed25519 key AND 1x mldsa65 key that are present in `ver
 [Federation requests](https://spec.matrix.org/v1.19/server-server-api/#request-authentication) are signed with the server signing key.
 Servers MUST specify the required federation request signing algorithms in a new field `request_algorithms` in the
 [`GET /_matrix/key/v2/server`](https://spec.matrix.org/v1.19/server-server-api/#get_matrixkeyv2server) response
-e.g. `request_algorithms: ["ed25519", "mldsa65"]`. This means incoming requests from this server MUST be authenticated with a signature
+e.g. `request_algorithms: ["ed25519", "mldsa65"]`. This enables each server to announce when it supports PQ keys for federation requests.
+When both algorithms are present, incoming requests from this server MUST be authenticated with a signature
 from 1x ed25519 key AND 1x mldsa65 key that are present in `verify_keys` and valid within `valid_until_ts`. 
 
 Starting at some point in the future (See "Proposed rollout"), servers will begin signing requests with both keys.
@@ -65,7 +66,7 @@ This involves adding new parameters to the [X-Matrix value](https://spec.matrix.
  - `mldsa_key`: The ML-DSA-65 key ID e.g. `mldsa65:abc123`
  - `mldsa_sig`: The signature produced by `mldsa_key`.
 
-This remains backwards compatible because there will still be a signature from an `ed25519:` key and unknown parameters are ignored.
+This remains backwards compatible because there will still be a `key` and `sig` parameter for the Ed25519 key/signature and unknown parameters are ignored.
 The ML-DSA context string used when signing federation requests is `matrix.request.v1`.
 
 ## Potential issues
@@ -88,7 +89,7 @@ and [Apache](https://httpd.apache.org/docs/current/mod/core.html#limitrequestfie
 
 ## Other Ed25519 keys
 
-Policy servers, restricted joins, and 3PID invites also use Ed25519 keys for signing. Changing this is out of scope of this proposal.
+Policy servers and 3PID invites also use Ed25519 keys for signing. Changing this is out of scope of this proposal.
 
 ## Alternatives
 
