@@ -5,6 +5,12 @@ The same desire exists for video: users often want to send a brief camera clip w
 and play it quickly, rather than opening another app, recording it, sending, then playing it in a
 media viewer.
 
+This is an established UX in other messengers: Telegram's [video messages][telegram-video-messages]
+are short, round videos which are automatically downloaded/autoplayed and generally feel and
+act similar to voice messages; WhatsApp's [instant video notes][whatsapp-video-notes] are recorded
+by holding the camera button and play automatically in the chat.
+This feature has also been [requested by the Element users][element-circles-request].
+
 Circles implement this. A Circle is a 1:1 video with recording and playback UX modelled on voice messages
 ([MSC3245]). Clients that do not implement this proposal still parse
 a normal [`m.video`](https://spec.matrix.org/v1.16/client-server-api/#mvideo) event and fallback to their
@@ -49,7 +55,7 @@ with other content-level annotations such as [MSC3245]'s voice marker.
 
 For naming, I believe "Circles" is the most natural way to call this feature.
 "Video messages" is easy to confuse with a normal video message.
-"Video Notes" is Telegram-specific and personally doesn't sound right to me.
+"Video Notes" is [WhatsApp's term][whatsapp-video-notes] and personally doesn't sound right to me.
 
 The 1:1 aspect ratio is the core function of this feature. Circles are expected to be small, square videos.
 If the aspect ratio will be unspecified, clients won't be able to render the content expectedly:
@@ -76,4 +82,7 @@ After the proposal is stable, the key is `m.circle`.
 
 None.
 
+[telegram-video-messages]: https://telegram.org/blog/video-messages-and-telescope
+[whatsapp-video-notes]: https://blog.whatsapp.com/introducing-instant-video-messages
+[element-circles-request]: https://github.com/element-hq/element-meta/issues/3373
 [MSC3245]: https://github.com/matrix-org/matrix-spec-proposals/pull/3245
