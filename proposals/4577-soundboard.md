@@ -77,11 +77,11 @@ not used, because a sound pack has only one use.
   object from `m.audio`: `mimetype`, `size` (bytes) and `duration`
   (milliseconds). These are hints. Clients must not trust them for enforcing
   limits.
-- `emoji`: **Optional, String**. One emoji to show with the sound, for
-  example on its button. The value is exactly one emoji, however many code
-  points it takes: a flag, a keycap, an emoji with a skin tone modifier, or
-  emoji joined by U+200D ZERO WIDTH JOINER. Clients ignore a value that is
-  not a single emoji.
+- `emoji`: **Optional, String**. An emoji to show with the sound, for example
+  on its button. It follows the same rules as the `key` of an `m.reaction`
+  annotation: usually a unicode emoji, but any text is allowed, and an `mxc://`
+  URI refers to a custom emoji image, as with custom emoji reactions
+  ([MSC4027](https://github.com/matrix-org/matrix-spec-proposals/pull/4027)).
 
 Unknown keys in any of these objects are preserved by clients that edit a
 pack.
@@ -145,8 +145,7 @@ participants of the call. The message is a JSON object:
   most 100 bytes.
 - `emoji`: **Optional, String**. The sound's `emoji` from its pack, so that
   receivers who cannot see the sender's pack can still show it. The same
-  format as in the sound object; receivers ignore a value that is not a single
-  emoji.
+  format as in the sound object.
 
 Receivers ignore unknown keys. Messages over 1 KiB are ignored. The sender
 plays the sound locally as well.
@@ -330,12 +329,11 @@ sound packs could move into image packs.
 
 Until this proposal is accepted, implementations use:
 
-| Stable                                         | Unstable                      |
-| ---------------------------------------------- | ----------------------------- |
-| `m.room.soundboard`                            | `moe.crafty.room_soundboard`  |
-| `m.soundboard.rooms`                           | `moe.crafty.soundboard_rooms` |
-| `m.soundboard.play`                            | `moe.crafty.soundboard`       |
-| `emoji` (in a sound object and a play message) | `org.wizardchat.emoji`        |
+| Stable               | Unstable                      |
+| -------------------- | ----------------------------- |
+| `m.room.soundboard`  | `moe.crafty.room_soundboard`  |
+| `m.soundboard.rooms` | `moe.crafty.soundboard_rooms` |
+| `m.soundboard.play`  | `moe.crafty.soundboard`       |
 
 ## Dependencies
 
