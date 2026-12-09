@@ -50,7 +50,7 @@ considered "empty," and any other calendar-related events MUST NOT be processed 
 
 Effectively, an `m.calendar` room acts as a container for a `@type:Group`.
 
-This room type does not act as a calendar unconditionally itself. Instead, it just marks the rooms main purpose to
+This room type does not act as a calendar unconditionally itself. Instead, it just marks the room's main purpose to
 contain calendar events. In contrast to room type `m.space`, `m.calendar` does not limit the usage of the room. For
 example, it can still be used for sending messages.
 
@@ -88,7 +88,7 @@ The following properties MUST NOT be included in this content block:
       "description": "Let's have fun!"
     }
   },
-  "event_id": "$143273976499sgjks",
+  "event_id": "$h29s0aK2xLmN4pQrStUvWxYz0123456789AbCdEfGhI",
   "origin_server_ts": 1432735824242,
   "sender": "@example:example.org",
   "state_key": "",
@@ -136,7 +136,7 @@ When updating the content, the `sequence` SHOULD be incremented according to the
       "sequence": 3
     }
   },
-  "event_id": "$143273976499sgjks",
+  "event_id": "$k7xM9qR2vLpN5sTwXyZaBcDeFgHiJkLmNoPqRsTuVwX",
   "origin_server_ts": 1432735824242,
   "sender": "@example:example.org",
   "state_key": "a8df6573-0474-496d-8496-033ad45d7fea",
@@ -226,18 +226,18 @@ already present in the base event's `recurrenceOverrides` without `excluded: tru
     },
     "m.relates_to": {
       "rel_type": "m.jscalendar.patch",
-      "event_id": "$143273976499sgjks",
+      "event_id": "$k7xM9qR2vLpN5sTwXyZaBcDeFgHiJkLmNoPqRsTuVwX",
       "sequence": 3
     }
   },
-  "event_id": "$14327werw499sgjks",
+  "event_id": "$m3nP8rT1wYzC4vBnMlKjIhGfEdCbA987654321ZyXwV",
   "origin_server_ts": 1432735824242,
   "sender": "@example:example.org",
   "type": "m.jscalendar.patch"
 }
 ```
 
-Patches target specific state versions. To find all valid patches. clients SHOULD follow the `replaces_state` history of
+Patches target specific state versions. To find all valid patches, clients SHOULD follow the `replaces_state` history of
 the currently active `m.jscalendar.event` state event (as long as the `sequence` is the same) to
 find valid `m.jscalendar.patch` relations.
 
@@ -247,10 +247,10 @@ lexicographical code-point order of `event_id` (matching Matrix `m.replace` aggr
 
 When a user is invited to the room and the client is able to see a single `m.jscalendar.event`
 (needs [MSC4565: Share additional invite state](https://github.com/matrix-org/matrix-spec-proposals/pull/4565)), the
-client SHOULD allow the user to set his `participationStatus` by automatically join and send the patch event. The client
-SHOULD leave the room after that action when `participationStatus` has been set to `declined`.
+client SHOULD allow the user to set their `participationStatus` by automatically joining and sending the patch event. The
+client SHOULD leave the room after that action when `participationStatus` has been set to `declined`.
 
-When a user is not member of a room anymore, his `m.jscalendar.patch` is still considered valid as long as it is not
+When a user is no longer a member of a room, their `m.jscalendar.patch` is still considered valid as long as it is not
 redacted.
 
 ### Patching privately via room account data events
@@ -392,7 +392,7 @@ state events may lack moderator `redact` permissions.
 
 ### One room as one calendar
 
-Instead a calendar being a view of various rooms containing synchronized calendar events, a calendar could always be
+Instead of a calendar being a view of various rooms containing synchronized calendar events, a calendar could always be
 exactly one room and the updates are sent and received via copy-share, similar to email. This approach is used
 in [MSC4496](https://github.com/matrix-org/matrix-spec-proposals/pull/4496). While this mimics the way
 calendar events are shared today via email, it also inherits all the problems discussed in the introduction of this
