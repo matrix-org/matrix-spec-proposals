@@ -346,6 +346,25 @@ The JSCalendar 2.0 specification was designed around a "copy-and-share" model. M
 "state-synchronization" model. This transition requires the adaptations detailed in this proposal (such as the `entries`
 reconstruction) to ensure that the distributed state remains consistent and functional across federated servers.
 
+### Collecting patches via `replaces_state`
+
+Currently, clients are expected to follow `unsigned.replaces_state` across prior `m.jscalendar.event` state events with
+the same `sequence` to collect `m.jscalendar.patch` relations. However, `unsigned.replaces_state` is optional and may
+be absent over federation, after state resolution, or in `/sync` state for newly joined users, and the `/relations`
+endpoint only queries relations against one `event_id` at a time. A more robust approach may be needed.
+
+### Auto-leaving invite-only rooms after declining
+
+Automatically joining an invite-only room to send a `m.jscalendar.patch` with `"participationStatus": "declined"` and
+immediately leaving consumes the room invite. As a result, the user can no longer update their `participationStatus`
+later, nor respond if the organizer updates the event and increments `sequence`, without being re-invited.
+
+### Redacting `m.jscalendar.event` vs. state event permissions
+
+Removing an `@type:Event` by redacting the `m.jscalendar.event` state event requires the sender to hold the room's
+`redact` power level (typically 50). A user who has been granted permission to send and update `m.jscalendar.event`
+state events may lack moderator `redact` permissions.
+
 ## Alternatives
 
 ### One room as one calendar
