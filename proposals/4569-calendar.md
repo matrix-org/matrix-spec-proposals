@@ -146,11 +146,18 @@ When updating the content, the `sequence` SHOULD be incremented according to the
 
 **JSCalendar reconstruction:**
 
-1. Add `"@type": "Event"`.
-2. Add `uid` using the value from `state_key`.
-3. Apply patches from `m.jscalendar.patch` message events.
-4. Apply patches from `m.jscalendar.patch.<state_key>` room account data events.
-5. Satisfy JSCalendar 2.0's mutual requirement between `organizerCalendarAddress` and `participants`:
+1. Add properties:
+   1. `"@type": "Event"`.
+   2. `uid` using the value from `state_key`.
+   3. If reconstructing a standalone `@type:Event` outside an enclosing `@type:Group` (e.g., for export or email
+      bridging), add `version` using the value from the room's `m.jscalendar.group` state event.
+2. Apply patches. Per JSCalendar 2.0, `PatchObject` pointers require all reference tokens prior to the last to already
+   exist in the target object. When applying `m.jscalendar.patch` and `m.jscalendar.patch.<state_key>` events, clients
+   MUST initialize missing intermediate maps (e.g. `participants`, `alerts`, `recurrenceOverrides`, ...) as `{}` if they
+   are not yet present in the target event.
+   1. From `m.jscalendar.patch` message events.
+   2. From `m.jscalendar.patch.<state_key>` room account data events.
+3. Satisfy JSCalendar 2.0's mutual requirement between `organizerCalendarAddress` and `participants`:
     - If any participant in `participants` has `calendarAddress` set and `organizerCalendarAddress` is not set, set
       `organizerCalendarAddress` to the Matrix user URI (`matrix:u/<localpart>:<domain>`) of the `m.jscalendar.event`
       state event's `sender`.
@@ -179,7 +186,15 @@ long, `<participant_id>` MUST be `mx_` followed by the unpadded base64url encodi
 A pointer within the `PatchObject` MUST only modify the following properties:
 
 - `participants/<participant_id>` or `participants/<participant_id>/*`
-- `recurrenceOverrides/*/participants/<participant_id>` or `recurrenceOverrides/*/participants/<participant_id>/*`
+- `recurrenceOverrides/*/participants~1<participant_id>` or
+  `recurrenceOverrides/*/participants~1<participant_id>~1*`
+
+Because each entry in `recurrenceOverrides` is itself a `PatchObject` whose keys are JSON Pointers, `/` inside those
+keys MUST be escaped as `~1` per [RFC 6901](https://datatracker.ietf.org/doc/html/rfc6901). When updating a participant
+property for a single occurrence (such as `participationStatus`), clients SHOULD patch the specific sub-property
+(`recurrenceOverrides/<recurrence_id>/participants~1<participant_id>~1participationStatus`) rather than replacing
+`participants~1<participant_id>`, so inherited properties like `calendarAddress` on the base `participants/<participant_id>`
+are preserved.
 
 If `calendarAddress` is set in a patch on `participants/<participant_id>`, it MUST equal the sender's
 [Matrix user URI](https://spec.matrix.org/latest/appendices/#matrix-uri-scheme) (`matrix:u/<localpart>:<domain>`). Per
@@ -203,9 +218,11 @@ already present in the base event's `recurrenceOverrides` without `excluded: tru
 {
   "content": {
     "m.jscalendar.patch": {
-      "recurrenceOverrides/2020-01-15T13:00:00/participants/mx_WUbRzOkLuxA9RmgqEKxkpo-pIQTKaEHCVRQp-WNqaww": {
-        "participationStatus": "declined"
-      }
+      "participants/mx_WUbRzOkLuxA9RmgqEKxkpo-pIQTKaEHCVRQp-WNqaww": {
+        "calendarAddress": "matrix:u/example:example.org",
+        "participationStatus": "accepted"
+      },
+      "recurrenceOverrides/2020-01-15T13:00:00/participants~1mx_WUbRzOkLuxA9RmgqEKxkpo-pIQTKaEHCVRQp-WNqaww~1participationStatus": "declined"
     },
     "m.relates_to": {
       "rel_type": "m.jscalendar.patch",
@@ -266,7 +283,7 @@ rescheduled), clients SHOULD ignore that pointer rather than creating a phantom 
 {
   "content": {
     "m.jscalendar.patch": {
-      "recurrenceOverrides/2020-01-15T13:00:00/alerts/snooze-id": {
+      "recurrenceOverrides/2020-01-15T13:00:00/alerts~1snooze-id": {
         "@type": "Alert",
         "trigger": {
           "@type": "AbsoluteTrigger",
@@ -274,7 +291,9 @@ rescheduled), clients SHOULD ignore that pointer rather than creating a phantom 
         },
         "relatedTo": {
           "reminder-id": {
-            "relation": "snooze"
+            "relation": {
+              "snooze": true
+            }
           }
         }
       }
