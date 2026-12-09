@@ -213,6 +213,10 @@ Patches target specific state versions. To find all valid patches. clients SHOUL
 the currently active `m.jscalendar.event` state event (as long as the `sequence` is the same) to
 find valid `m.jscalendar.patch` relations.
 
+When multiple valid `m.jscalendar.patch` events exist for the same `(event, sequence)` (for example, when a user
+updates their `participationStatus`), clients MUST apply them in ascending order of `origin_server_ts`, breaking ties by
+lexicographical code-point order of `event_id` (matching Matrix `m.replace` aggregation).
+
 When a user is invited to the room and the client is able to see a single `m.jscalendar.event`
 (needs [MSC4565: Share additional invite state](https://github.com/matrix-org/matrix-spec-proposals/pull/4565)), the
 client SHOULD allow the user to set his `participationStatus` by automatically join and send the patch event. The client
