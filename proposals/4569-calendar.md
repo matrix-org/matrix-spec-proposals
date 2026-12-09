@@ -15,7 +15,7 @@ to several synchronization and usability issues:
 - **Scheduling Friction:** Finding mutually available time slots requires manual communication or external polling
   tools.
 
-This proposal introduces a lightweight model for calendars, including events and tasks, directly within the Matrix
+This proposal introduces a lightweight model for calendars and events directly within the Matrix
 protocol. By utilizing a standardized data model, Matrix can provide federated, synchronized calendar functionality that
 remains backwards compatible with existing ecosystems via email and guest access.
 
@@ -27,20 +27,19 @@ This MSC adopts [IETF JSCalendar 2.0](https://datatracker.ietf.org/doc/draft-iet
 for the calendar data model. Using an established specification allows for easier implementation of UI components,
 import/export functionality, and bridging to existing services (that might use CalDAV/iCalendar).
 
-JSCalendar 2.0 defines three primary objects: `Event`, `Task`, and `Group`. To distinguish them from standard Matrix
-events, these are referred to as `@type:Event`, `@type:Task`, and `@type:Group` from now on.
+JSCalendar 2.0 defines two primary objects: `Event` and `Group` (reserving `Task` for future work). To distinguish them
+from standard Matrix events, these are referred to as `@type:Event` and `@type:Group` from now on.
 
 The following sections define various Matrix components for mapping JSCalendar data to Matrix. Here is a table for a
 better overview.
 
-| Matrix component                                   | Purpose                                                              |
-|----------------------------------------------------|----------------------------------------------------------------------|
-| `m.calendar` room type                             | Optional container for a single `@type:Group`                        |
-| `m.jscalendar.group` state event                   | Stores the `@type:Group`, such as its title and description          |
-| `m.jscalendar.event` state event                   | Stores an individual `@type:Event`                                   |
-| `m.jscalendar.task` state event                    | Stores an individual `@type:Task`                                    |
-| `m.jscalendar.patch` message event                 | Updates participant information within `@type:Event` or `@type:Task` |
-| `m.jscalendar.patch.<state_key>` room account data | Stores private changes within `@type:Event` or `@type:Task`          |
+| Matrix component                                   | Purpose                                                     |
+|----------------------------------------------------|-------------------------------------------------------------|
+| `m.calendar` room type                             | Optional container for a single `@type:Group`               |
+| `m.jscalendar.group` state event                   | Stores the `@type:Group`, such as its title and description |
+| `m.jscalendar.event` state event                   | Stores an individual `@type:Event`                          |
+| `m.jscalendar.patch` message event                 | Updates participant information within `@type:Event`        |
+| `m.jscalendar.patch.<state_key>` room account data | Stores private changes within `@type:Event`                 |
 
 ### New room type
 
@@ -70,7 +69,7 @@ The content of this state event MUST contain a `m.jscalendar.group` content bloc
 The following properties MUST NOT be included in this content block:
 
 - `@type`: This is inferred from the event type.
-- `entries`: This array is derived from `m.jscalendar.event` and `m.jscalendar.task` events.
+- `entries`: This array is derived from `m.jscalendar.event` events.
 
 **Example `m.jscalendar.group` state event:**
 
@@ -98,25 +97,26 @@ The following properties MUST NOT be included in this content block:
 To produce a full JSCalendar-compliant `@type:Group` object (e.g., for export), clients MUST:
 
 1. Add `"@type": "Group"`.
-2. Include all `@type:Event`s (via `m.jscalendar.event`) and `@type:Task`s (via `m.jscalendar.task`) into the `entries`
-   array.
+2. Include all `@type:Event`s (via `m.jscalendar.event`) into the `entries` array.
 
-#### `m.jscalendar.event` and `m.jscalendar.task`
+#### `m.jscalendar.event`
 
-The new state events `m.jscalendar.event` and `m.jscalendar.task` are introduced.
+A new state event `m.jscalendar.event` is introduced.
 The `state_key` MUST be a random string representing the object's `uid`.
 
-The content of the state event MUST contain a `m.jscalendar.event`/`m.jscalendar.task` content block of the JSCalendar
-type `@type:Event`/`@type:Task`. These content blocks MUST NOT contain the following JSON properties:
+The content of the state event MUST contain a `m.jscalendar.event` content block of the JSCalendar type `@type:Event`.
+This content block MUST NOT contain the following JSON properties:
 
 - `@type`: Inferred from the event type.
 - `uid`: Inferred from the `state_key`.
 - `version`: This is derived from the parent `@type:Group`.
-- `participants/<id>`: When the `<id>` is a valid MXID. Participants with MXIDs are derived from `m.jscalendar.patch`
-  message events (this also applies within `recurrenceOverrides`). Other participants ids are allowed. This maintains
-  the ability to add participants via email invites, for example.
+- `participants/<id>`: When `<id>` starts with `mx_`, or when the participant's `calendarAddress` is a
+  [Matrix user URI](https://spec.matrix.org/latest/appendices/#matrix-uri-scheme) (`matrix:u/<localpart>:<domain>`).
+  Matrix participants are derived from `m.jscalendar.patch` message events (this also applies within
+  `recurrenceOverrides`). Other participant entries are allowed. This maintains the ability to add participants via
+  email invites (e.g., using `mailto:` `calendarAddress` URIs).
 
-When updating the content, the `sequence` SHOULD be incremented according to the rules linked in JSCalender.
+When updating the content, the `sequence` SHOULD be incremented according to the rules linked in JSCalendar.
 
 **Example `m.jscalendar.event` state event:**
 
@@ -142,12 +142,20 @@ When updating the content, the `sequence` SHOULD be incremented according to the
 
 **JSCalendar reconstruction:**
 
-1. Add `"@type": "Event"` or `"@type": "Task"`.
+1. Add `"@type": "Event"`.
 2. Add `uid` using the value from `state_key`.
 3. Apply patches from `m.jscalendar.patch` message events.
 4. Apply patches from `m.jscalendar.patch.<state_key>` room account data events.
+5. Satisfy JSCalendar 2.0's mutual requirement between `organizerCalendarAddress` and `participants`:
+    - If any participant in `participants` has `calendarAddress` set and `organizerCalendarAddress` is not set, set
+      `organizerCalendarAddress` to the Matrix user URI (`matrix:u/<localpart>:<domain>`) of the `m.jscalendar.event`
+      state event's `sender`.
+    - If `organizerCalendarAddress` is set and no participant in `participants` has `calendarAddress` set, add a
+      `Participant` entry in `participants` with `calendarAddress` set to `organizerCalendarAddress` (keyed by
+      `<participant_id>` of the corresponding MXID if `organizerCalendarAddress` is a `matrix:u/` URI, or by the
+      unpadded base64url encoding of the SHA-256 hash of the `organizerCalendarAddress` otherwise).
 
-Redacting an `m.jscalendar.event` or `m.jscalendar.task` removes it from the `@type:Group`.
+Redacting an `m.jscalendar.event` removes it from the `@type:Group`.
 
 ### Patching participants via message events
 
@@ -157,17 +165,26 @@ event `m.jscalendar.patch` is introduced.
 The content of the message event MUST contain a `m.jscalendar.patch` content block of the JSCalendar type `PatchObject`.
 
 This event MUST include a `m.relates_to` relation of type `m.jscalendar.patch` pointing to the target state event. The
-additionally mandatory parameter `sequence` MUST be set based on the patched `@type:event`/`@type:task`.
+additionally mandatory parameter `sequence` MUST be set based on the patched `@type:Event`.
 
-A pointer within the `PatchObject` MUST only modify the following properties, where `<user_id>` is the MXID of the
-sender of the patch:
+JSCalendar requires map keys in `participants` to be of type `Id`, which only allows 1 to 255 octets from the unpadded
+base64url alphabet (`A-Za-z0-9`, `-`, `_`; [RFC 4648 Section 5](https://datatracker.ietf.org/doc/html/rfc4648#section-5)
+excluding `=`). Because raw MXIDs contain disallowed characters (`@`, `:`, `.`) and can themselves be up to 255 bytes
+long, `<participant_id>` MUST be `mx_` followed by the unpadded base64url encoding of the SHA-256 hash of the MXID.
 
-- `participants/<user_id>/*`
-- `recurrenceOverrides/*/participants/<user_id>/*`
+A pointer within the `PatchObject` MUST only modify the following properties:
+
+- `participants/<participant_id>` or `participants/<participant_id>/*`
+- `recurrenceOverrides/*/participants/<participant_id>` or `recurrenceOverrides/*/participants/<participant_id>/*`
+
+If `calendarAddress` is set in a patch on `participants/<participant_id>`, it MUST equal the sender's
+[Matrix user URI](https://spec.matrix.org/latest/appendices/#matrix-uri-scheme) (`matrix:u/<localpart>:<domain>`). Per
+JSCalendar 2.0, `calendarAddress` MUST NOT be patched within `recurrenceOverrides`.
 
 > [!WARNING]
-> Clients MUST ignore any `m.jscalendar.patch` events where the `<user_id>` does not match the `sender_id` of the
-message.
+> Clients MUST ignore any `m.jscalendar.patch` events where `<participant_id>` does not match `mx_` followed by the
+> unpadded base64url encoding of the SHA-256 hash of the `sender`, or where `calendarAddress` does not match the
+> `sender`'s Matrix user URI.
 
 **Example `m.jscalendar.patch` message event:**
 
@@ -175,7 +192,7 @@ message.
 {
   "content": {
     "m.jscalendar.patch": {
-      "recurrenceOverrides/2020-01-15T13:00:00/participants/@example:example.org": {
+      "recurrenceOverrides/2020-01-15T13:00:00/participants/mx_WUbRzOkLuxA9RmgqEKxkpo-pIQTKaEHCVRQp-WNqaww": {
         "participationStatus": "declined"
       }
     },
@@ -193,10 +210,10 @@ message.
 ```
 
 Patches target specific state versions. To find all valid patches. clients SHOULD follow the `replaces_state` history of
-the currently active `m.jscalender.event`/`m.jscalender.task` state event (as long as the `sequence` is the same) to
+the currently active `m.jscalendar.event` state event (as long as the `sequence` is the same) to
 find valid `m.jscalendar.patch` relations.
 
-When a user is invited to the room and the client is able to see a single `m.jscalender.event`/`m.jscalender.task`
+When a user is invited to the room and the client is able to see a single `m.jscalendar.event`
 (needs [MSC4565: Share additional invite state](https://github.com/matrix-org/matrix-spec-proposals/pull/4565)), the
 client SHOULD allow the user to set his `participationStatus` by automatically join and send the patch event. The client
 SHOULD leave the room after that action when `participationStatus` has been set to `declined`.
@@ -216,6 +233,7 @@ It contains the content block `m.jscalendar.patch` of the JSCalendar type `Patch
 >
 > - `@type`
 > - `uid`
+> - `version`
 > - `participants`
 > - `organizerCalendarAddress`
 > - `sentBy`
@@ -269,10 +287,11 @@ be mapped:
   or session including a widget for live-streaming.
 * **Friend Group:** A single `m.room` room containing multiple `@type:Event` objects.
 * **Public Holiday Subscription List:** A single `m.calendar` room containing multiple `@type:Event` objects.
-* **TODO List:** A single `m.calendar` room containing multiple `@type:Task` objects.
 
 There are a few other use cases that would require further MSCs based on this proposal:
 
+* **TODO List / Tasks:** Supporting task objects (e.g., via an `m.jscalendar.task` state event) once IETF defines the
+  JSCalendar `Task` extension (currently reserved for future work in JSCalendar 2.0).
 * **Event Scheduling:** A mediator-like feature within a room to automatically share free time-slots.
 * **Shadow Copies:** Using a specialized room to act as a bridge for "family" or "work" calendars.
 
@@ -358,12 +377,10 @@ To ensure compatibility during development, the following prefixes MUST be used:
 - room type `m.calendar` → `de.connect2x.msc4569.calendar`
 - state event type `m.jscalendar.group` → `de.connect2x.msc4569.jscalendar.group`
 - state event type `m.jscalendar.event` → `de.connect2x.msc4569.jscalendar.event`
-- state event type `m.jscalendar.task` → `de.connect2x.msc4569.jscalendar.task`
 - message event type `m.jscalendar.patch` → `de.connect2x.msc4569.jscalendar.patch`
 - room account data type `m.jscalendar.patch.*` → `de.connect2x.msc4569.jscalendar.patch.*`
 - content block type `m.jscalendar.group` → `de.connect2x.msc4569.jscalendar.group`
 - content block type `m.jscalendar.event` → `de.connect2x.msc4569.jscalendar.event`
-- content block type `m.jscalendar.task` → `de.connect2x.msc4569.jscalendar.task`
 - event relation type `m.jscalendar.patch` → `de.connect2x.msc4569.jscalendar.patch`
 
 ## Dependencies
