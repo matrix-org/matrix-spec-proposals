@@ -64,6 +64,10 @@ Clients MUST NOT rely on `m.room.name` or `m.room.topic` for these rooms. Instea
 A new state event `m.jscalendar.group` is introduced.
 This event MUST have an empty `state_key`.
 Consequently, a room can only host one `@type:Group` at a time.
+Any room hosting `m.jscalendar.event` state events (including non-`m.calendar` rooms such as `m.space` or ordinary
+rooms)
+MUST also contain an `m.jscalendar.group` state event. Otherwise, `m.jscalendar.event` events in that room MUST NOT be
+processed.
 
 The content of this state event MUST contain a `m.jscalendar.group` content block of the JSCalendar type `@type:Group`.
 The following properties MUST NOT be included in this content block:
