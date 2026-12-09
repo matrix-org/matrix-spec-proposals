@@ -419,6 +419,7 @@ To ensure compatibility during development, the following prefixes MUST be used:
 - room account data type `m.jscalendar.patch.*` → `de.connect2x.msc4569.jscalendar.patch.*`
 - content block type `m.jscalendar.group` → `de.connect2x.msc4569.jscalendar.group`
 - content block type `m.jscalendar.event` → `de.connect2x.msc4569.jscalendar.event`
+- content block type `m.jscalendar.patch` → `de.connect2x.msc4569.jscalendar.patch`
 - event relation type `m.jscalendar.patch` → `de.connect2x.msc4569.jscalendar.patch`
 
 ## Dependencies
