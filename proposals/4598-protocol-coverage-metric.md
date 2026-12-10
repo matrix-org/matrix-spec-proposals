@@ -247,7 +247,7 @@ differ when landing on the website.
 
 * Synapse - Great, bordering Excellent. While [spec compliance PRs](https://github.com/element-hq/synapse/pulls?q=is%3Apr+state%3Aopen+label%3AA-Spec-Compliance)
   are reviewed with a decently quick turnaround, [spec compliance issues](https://github.com/element-hq/synapse/issues?q=is%3Aissue+state%3Aopen+label%3AA-Spec-Compliance+sort%3Aupdated-asc)
-  remain the backlog for a long time without updates. There's also a belief that
+  remain in the backlog for a long time without updates. There's also a belief that
   `SHOULD` conditions might not be followed in all cases, and documentation is
   lacking - this would need validation ahead of a formal decision.
 
@@ -255,7 +255,7 @@ differ when landing on the website.
   Synapse means the project is evaluated similarly.
 
 * continuwuity - Great, possibly Good. The project does have
-[some spec support checkboxes are unchecked](https://forgejo.ellis.link/continuwuation/continuwuity/issues/880),
+ [some unchecked spec support checkboxes](https://forgejo.ellis.link/continuwuation/continuwuity/issues/880),
   but those checkboxes are for relatively unused features. The project doesn't
   appear to rely on unstable functionality. Representative client testing would
   be the determining factor.
