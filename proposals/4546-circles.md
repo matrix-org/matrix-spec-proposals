@@ -54,7 +54,7 @@ Putting the flag on `info` (for example `info.circle`) would mix a UX hint with 
 with other content-level annotations such as [MSC3245]'s voice marker.
 
 For naming, I believe "Circles" is the most natural way to call this feature.
-"Video messages" is easy to confuse with a normal video message.
+"Video messages" is easy to confuse with `m.video`.
 "Video Notes" is [WhatsApp's term][whatsapp-video-notes] and personally doesn't sound right to me.
 
 The 1:1 aspect ratio is the core function of this feature. Circles are expected to be small, square videos.
