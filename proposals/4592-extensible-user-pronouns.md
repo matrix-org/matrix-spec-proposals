@@ -27,7 +27,8 @@ both when setting and when rendering the value. Clients MUST also enforce that t
 
 ## Potential issues
 
-Users may be able to put abusive content in the `summary`.
+Users may be able to put abusive content in the `summary`. See
+[MSC4599](https://github.com/matrix-org/matrix-spec-proposals/pull/4599) for solutions.
 
 ## Security issues
 
