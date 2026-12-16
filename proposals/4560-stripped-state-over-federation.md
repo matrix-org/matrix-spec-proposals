@@ -28,7 +28,9 @@ The following events may be requested in a stripped form over federation:
 - `m.space.child`
 - `m.space.parent`
 
-Future MSCs may add more events to this list.
+Future MSCs may add more events to this list. Homeserver developers MUST NOT forbid events included in this list
+(including future extensions) from being requested, but MAY extend the list with additional state events, including
+vendor-specific state events, as they see fit.
 
 ## Client-server endpoint
 
@@ -56,10 +58,10 @@ This endpoint allows clients to ask for a room’s stripped state.
 
 ##### Request body
 
-| Name                 | Type           | Default | Description                                                                                                                               |
-|----------------------|----------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| `state`              | \[Event Type\] | `[]`    | The state event types to include in the response.                                                                                         |
-| `num_joined_members` | boolean        | `false` | Whether to include `num_joined_members` in the response. To speed up responses, clients should not set this unless they intend to use it. |
+| Name | Type | Default | Description |
+|----|----|----|----|
+| `state` | \[Event Type\] | `[]` | The state event types to include in the response. |
+| `num_joined_members` | boolean | `false` | Whether to include `num_joined_members` in the response. To speed up responses, clients should not set this unless they intend to use it. |
 
 If `via` has more than 32 servers, the server MUST return `M_TOO_LARGE`.
 
@@ -78,11 +80,11 @@ MUST return `M_INVALID_PARAM` *before* contacting any vias.
 
 ##### 200 response
 
-| Name                 | Type                     | Required | Description                                                                                                                                              |
-|----------------------|--------------------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `state`              | \[`StrippedStateEvent`\] | Yes      | The stripped state of `room_id_or_alias`. May be empty if no state events were requested, or if none of the requested events existed in the target room. |
-| `num_joined_members` | number                   | No       | The number of members joined to the room. Will be absent if `num_joined_members` was not `true` in the request.                                          |
-| `via`                | Server Name              | Yes      | The server that provided the stripped state. This MUST be the local server’s name if the local server provided the stripped state without asking a via.  |
+| Name | Type | Required | Description |
+|----|----|----|----|
+| `state` | \[`StrippedStateEvent`\] | Yes | The stripped state of `room_id_or_alias`. May be empty if no state events were requested, or if none of the requested events existed in the target room. |
+| `num_joined_members` | number | No | The number of members joined to the room. Will be absent if `num_joined_members` was not `true` in the request. |
+| `via` | Server Name | Yes | The server that provided the stripped state. This MUST be the local server’s name if the local server provided the stripped state without asking a via. |
 
 If the server can generate the stripped state locally, it MUST include ALL of the [allowed stripped state
 events](#Allowed-stripped-state-events) listed in the request that are present in the room’s state, regardless of their
@@ -183,31 +185,28 @@ All checks use the room’s current state.
 
 1.  If the requesting server is ACLed from the room, deny.
 2.  If the server has at least one user joined to the room, allow.
-3.  If the room is `restricted`, and the requesting *server* [satisfies the join conditions], allow.
+3.  If the room is `restricted`, and the requesting *server* [satisfies the join
+    conditions](#servers-and-join-conditions), allow.
 4.  Otherwise, proceed through the [visibility checks for users](#Visibility-checks), treating the server as an
     unauthenticated user.
 
-If the server does not pass the checks, an error MUST be returned, which SHOULD be `M_FORBIDDEN`.
-Servers MAY choose to return `M_NOT_FOUND` instead of `M_FORBIDDEN`, as with the visibility checks for users, and with
-the same tradeoff.
-
-[satisfies the join conditions]: #servers-and-join-conditions
+If the server does not pass the checks, an error MUST be returned, which SHOULD be `M_FORBIDDEN`. Servers MAY choose to
+return `M_NOT_FOUND` instead of `M_FORBIDDEN`, as with the visibility checks for users, and with the same tradeoff.
 
 ### Servers and join conditions
 
-To perform visibility checks for a remote server asking for a `restricted` room's stripped state, the local server
-must determine if the remote server satisfies the room's join conditions. The concept of a server satisfying join
-conditions is unusual, but is necessary to allow remote servers to view `restricted` rooms' stripped state; otherwise
-they would be treated as anonymous users and not allowed to see the state at all. What it means for a server to
-satisfy a join condition depends on the join condition in question, and for some join conditions it may be impossible
-for a server to adequately satisfy them, but generally a server should be seen as satisfying a join condition if any of
-its users satisfy the condition.
+To perform visibility checks for a remote server asking for a `restricted` room’s stripped state, the local server must
+determine if the remote server satisfies the room’s join conditions. The concept of a server satisfying join conditions
+is unusual, but is necessary to allow remote servers to view `restricted` rooms’ stripped state; otherwise they would be
+treated as anonymous users and not allowed to see the state at all. What it means for a server to satisfy a join
+condition depends on the join condition in question, and for some join conditions it may be impossible for a server to
+adequately satisfy them, but generally a server should be seen as satisfying a join condition if any of its users
+satisfy the condition.
 
 #### `m.room_membership`
 
-A server satisfies a `m.room_membership` join condition if any of its users are joined to the room listed in the 
+A server satisfies a `m.room_membership` join condition if any of its users are joined to the room listed in the
 condition.
-
 
 ## Changes to existing endpoints
 
@@ -296,13 +295,13 @@ modified homeserver deployment that extends the list of allowed stripped state e
 # Security considerations
 
 This proposal has largely the same security considerations as the existing room summary and hierarchy endpoints. The
-primary flaw with those endpoints, and the new ones introduced by this proposal, is their vulnerability to the “me when I
-lie attack”: when the client supplies vias, there is no way to prove that a via’s response actually reflects the room’s
-state without joining the room, which allows vias to show servers misleading or malicious information for rooms they are
-queried about. For this reason, the client-server endpoints include a `via` field in their responses, which clients are
-encouraged to display prominently wherever stripped state data is shown to the user, alongside a notice that the data is
-only as trustworthy as the via it was fetched from. This issue, of course, does not apply if the client did not provide
-vias or if the server was able to generate the stripped state locally.
+primary flaw with those endpoints, and the new ones introduced by this proposal, is their vulnerability to the “me when
+I lie attack”: when the client supplies vias, there is no way to prove that a via’s response actually reflects the
+room’s state without joining the room, which allows vias to show servers misleading or malicious information for rooms
+they are queried about. For this reason, the client-server endpoints include a `via` field in their responses, which
+clients are encouraged to display prominently wherever stripped state data is shown to the user, alongside a notice that
+the data is only as trustworthy as the via it was fetched from. This issue, of course, does not apply if the client did
+not provide vias or if the server was able to generate the stripped state locally.
 
 The list of allowed state events maps cleanly to information that the summary and hierarchy endpoints already return,
 with two exceptions: `m.space.parent` is completely new, and `m.space.child` is now accessible to anonymous users and
@@ -313,20 +312,20 @@ still cannot access data for non-public rooms, and it is still possible to hide 
 under an invite-only subspace or simply using `m.space.parent` relations only. In addition, exposing hierarchy
 information to spiders could be useful for public communities that want to show prospective joiners their structure.
 
-The ability to query `knock` rooms' stripped state allows slightly more information to be gleaned about the room's users
-before knocking. The room's creator list is accessible through the `m.room.create` event, and other events include
-`sender` fields that can reveal users who may have had powerlevels at some point in the room's history. Since this
-information is also available simply by knocking on the room and checking the stripped state in the response,
-this is deemed to be an acceptable tradeoff for the benefit of allowing clients to preview `knock` rooms.
+The ability to query `knock` rooms’ stripped state allows slightly more information to be gleaned about the room’s users
+before knocking. The room’s creator list is accessible through the `m.room.create` event, and other events include
+`sender` fields that can reveal users who may have had powerlevels at some point in the room’s history. Since this
+information is also available simply by knocking on the room and checking the stripped state in the response, this is
+deemed to be an acceptable tradeoff for the benefit of allowing clients to preview `knock` rooms.
 
 # Unstable prefix
 
 While this proposal is unstable, the following identifiers should be used:
 
-| Stable identifier                                      | Unstable identifier                                                                   |
-|--------------------------------------------------------|---------------------------------------------------------------------------------------|
+| Stable identifier | Unstable identifier |
+|----|----|
 | `/_matrix/client/v1/stripped_state/{room_id_or_alias}` | `/_matrix/client/unstable/org.continuwuity.msc4560.stripped_state/{room_id_or_alias}` |
-| `/_matrix/federation/v1/stripped_state/{room_id}`      | `/_matrix/federation/unstable/org.continuwuity.msc4560.stripped_state/{room_id}`      |
+| `/_matrix/federation/v1/stripped_state/{room_id}` | `/_matrix/federation/unstable/org.continuwuity.msc4560.stripped_state/{room_id}` |
 
 Servers may use the `org.continuwuity.msc4560` unstable feature flag to indicate that they support the client-server
 stripped state endpoints.
