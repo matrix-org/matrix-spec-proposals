@@ -38,12 +38,9 @@ following additional provisions:
     the algorithm [described below](#Key-identifiers-in-key-ID-format-2).
 2.  The *key identifier* part of the *signing key identifier* MUST now match the regular expression `/[a-zA-Z0-9+/_]+/`.
 
-<div class="info">
-
-The *key identifier* is referred to elsewhere in the Matrix specification, and throughout the rest of this MSC, as the
-“key version”.
-
-</div>
+> [!NOTE]
+> The *key identifier* is referred to elsewhere in the Matrix specification, and throughout the rest of this MSC, as
+> the “key version”.
 
 #### When to use key ID format 2
 
