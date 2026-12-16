@@ -44,7 +44,7 @@ following additional provisions:
 
 #### When to use key ID format 2
 
-Key ID format 2 must be used for the key IDs of signing keys used to sign the following objects:
+Key ID format 2 MUST be used for the key IDs of signing keys used to sign the following objects:
 
 - Events in vNext rooms. This includes all of these signatures, as well as other signatures added by future MSCs:
   - Signatures from the event’s origin server.
