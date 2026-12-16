@@ -61,7 +61,7 @@ The request body has the following properties:
 
 We add a new optional property to the device keys: `dehydrated`, which is set to
 `true` for dehydrated devices.  Defaults to `false`.  Clients that support
-dehydrated devices *must not* encrypt to devices marked as being a dehydrated
+dehydrated devices *MUST NOT* encrypt to devices marked as being a dehydrated
 device if they are not cross-signed.  Clients should also drop any to-device
 messages from a device marked as being a dehydrated device, since dehydrated
 device should not be sending messages.  Clients can use also this flag for
@@ -129,6 +129,11 @@ Result:
   "device_id": "dehydrated_device_id"
 }
 ```
+
+Clients should periodically recreate a new dehydrated device to avoid to-device
+messages from accumulating on the server and to reduce the chances of running
+out of one-time keys.  Creating a new dehydrated device roughly once per week
+seems to be a reasonable frequency.
 
 ### Rehydrating a device
 
@@ -322,9 +327,9 @@ this proposal.  For completeness, they are repeated here:
 
 The dehydrated device may run out of one-time keys, since it is not backed by
 an active client that can replenish them.  Once a device has run out of
-one-time keys, no new olm sessions can be established with it, which means that
-devices that have not already shared megolm keys with the dehydrated device
-will not be able to share megolm keys.  This issue is not unique to dehydrated
+one-time keys, no new Olm sessions can be established with it, which means that
+devices that have not already shared Megolm keys with the dehydrated device
+will not be able to share Megolm keys.  This issue is not unique to dehydrated
 devices; this also occurs when devices are offline for an extended period of
 time.
 
@@ -335,14 +340,14 @@ and clients are recommended to create a fallback key for the dehydrated device.
 To reduce the chances of one-time key exhaustion, if the user has an active
 client, it should periodically (e.g. once a week) replace the dehydrated device
 with a new dehydrated device with new one-time keys.  If a client does this,
-then it runs the risk of losing any megolm keys that were sent to the dehydrated
-device, but the client should have received those megolm keys itself, so this
+then it runs the risk of losing any Megolm keys that were sent to the dehydrated
+device, but the client should have received those Megolm keys itself, so this
 should not be a problem.
 
 Alternatively, we could provide a new API to allow the client to perform a
-`/sync`-like call for the dehydrated device, dehydrate the olm sessions, and
+`/sync`-like call for the dehydrated device, dehydrate the Olm sessions, and
 upload new one-time keys.  By doing this instead of overwriting the dehydrated
-device, the device can receive megolm keys from more devices.  However, this
+device, the device can receive Megolm keys from more devices.  However, this
 would require additional server-side changes above what this proposal provides,
 adds more complexity, and does not provide any practical benefits.
 
@@ -399,6 +404,25 @@ one dehydrated device available at a time, so if more than one device is marked
 as `dehydrated: true`, the client should display them all as normal devices.
 Clients can also display a warning in such a situation.
 
+### Interacting with dehydrated devices
+
+Some clients might choose to handle dehydrated devices specially.  For example,
+they might hide dehydrated devices from the list of a user's devices.  Also,
+a new dehydrated device could be created at any point by a client, which means
+that devices may appear and disappear without any user action.  So a malicious
+server could create a new dehydrated device that it controls, without users
+noticing.
+
+Clients that are aware of dehydrated devices MUST NOT send encrypted to-device
+messages to a dehydrated device (that is, a device that is marked as `dehyrated:
+true`) that is not properly
+[cross-signed](https://spec.matrix.org/v1.19/client-server-api/#cross-signing).
+This will prevent a server-controlled dehydrated device from receiving any
+sensitive information.
+
+Clients SHOULD ignore any to-device messages from a dehydrated device, since
+dehydrated devices cannot send to-device messages.
+
 ## Unstable prefix
 
 While this MSC is in development, the `/dehydrated_device` endpoints will be
@@ -409,9 +433,32 @@ dehydration algorithm `m.dehydration.v2` will be called
 `org.matrix.msc3814.v2`.  The SSSS name for the dehydration key will be
 `org.matrix.msc3814` instead of `m.dehydrated_device`.
 
-## Dependencies
+Clients can detect support for this MSC by performing a `GET` request to
+`/unstable/org.matrix.msc3814.v1/dehydrated_device` and checking if the server
+responds with an `M_UNRECOGNISED` error.
 
-None
+## Dependencies and interactions with other MSCs
+
+(MSC4108)[https://github.com/matrix-org/matrix-doc/pull/4108] describes a way of
+sharing secrets from a previously-logged-in device to a newly-logged-in device
+when using a QR code to log in.  The [dehydrated device encryption
+key](#encryption-key) should be added as a required secret to share with the
+newly-logged-in device.  If this MSC is accepted before MSC4108 is accepted,
+then MSC4108 should be updated to require sharing of the dehydrated device
+encryption key.  If MSC4108 is accepted before this MSC is accepted, then this
+MSC should be updated to add the dehydrated device encryption key to the list of
+required secrets to be shared when performing QR-code login.  In the event that
+both MSCs get accepted, both of those fail to happen, a new MSC should be opened
+to add the dehydrated device encryption key to the list of required secrets to
+be shared when performing QR-code login.
+
+(MSC4385)[https://github.com/matrix-org/matrix-spec-proposals/pull/4385]
+describes a way of pushing secrets from one device to another when a secret gets
+changed or created.  When a client creates or updates the dehydrated device
+encryption key, it SHOULD use MSC4385 to push the key to other devices.  This
+ensures that all devices have the same key, and prevents the situation where a
+device with an old key tries to create a new dehydrated device, resulting in an
+undecryptable dehydrated device.
 
 [RFC5869]: https://datatracker.ietf.org/doc/html/rfc5869
 [AES-256]: http://csrc.nist.gov/publications/fips/fips197/fips-197.pdf
