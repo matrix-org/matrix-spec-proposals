@@ -12,25 +12,42 @@ the following fields:
 
 * `id` - an [opaque identifier](https://spec.matrix.org/v1.20/appendices/#opaque-identifiers)
   that identifies the button in click events. Only unique within a given message.
-* `label` - an arbitrary string to be used as the text in the button.
-* `icon` - an object that has `emoji` and/or `url` fields to be used as a
-  graphical icon in the button.
-  * Like other media, only `mxc://` URIs are allowed in the `url` field.
-  * `emoji` is a single emoji grapheme cluster. Clients MAY ignore or cut off
-     the string if it contains unexpected data.
+* `label` - an arbitrary plain text string to be used as the text in the button.
+* `icon` - an object that has `emoji` and/or `url`/`file` fields to be used as a
+  graphical icon in the button. An `info` object with image info MAY be included
+  if `url` is specified.
 * `color` - the background color for the button as a 6-character hex color
   prefixed with `#`.
 * `disabled` - a boolean indicating the button can't be pressed.
   Defaults to `false`.
+* `row` - an integer for suggested layout of the buttons.
 * `action` - an object describing what the client should do when the user
   presses the button. See below for details.
+
+`id` and `action` are always required. One of `label` or `icon` MUST also be
+present. Buttons which are missing required fields or have invalid types for
+known fields SHOULD be ignored.
+
+The `label` field is intentionally plain text rather than an `m.text` mixin with
+formatting, as most formatting is unnecessary and would significantly complicate
+rendering of buttons.
+
+The `url`, `file` and `info` fields of `icon` work as in normal image messages,
+which means only `mxc://` URIs are allowed. Non-square icons SHOULD include
+dimensions in `info`. Clients MAY assume icons with no dimensions are squares in
+order to pre-calculate the button layout.
+
+`emoji` in `icon` is a single emoji grapheme cluster. Clients MAY ignore or cut
+off the string if it contains unexpected strings.
 
 The buttons in a message MAY be edited with normal edits. Only the buttons
 included in the latest revision of a message are considered valid. Clients
 SHOULD NOT allow pressing buttons in views like edit history.
 
-Buttons which are missing required fields or have invalid types for known fields
-SHOULD be ignored.
+Buttons MAY specify an integer `row` value to suggest a layout for the buttons.
+Following the suggested layout is not required: clients MAY simply render the
+buttons in order and wrap whenever they want. Clients SHOULD limit the maximum
+number of rows.
 
 ### Button actions
 Buttons can have different kinds of actions. The `action` object MUST have a
