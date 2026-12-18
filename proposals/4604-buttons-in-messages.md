@@ -1,7 +1,9 @@
 # MSC4604: Buttons in messages
-Matrix bots sometimes want to offer certain actions that users can take.
-Most bot interaction currently happens by having the user type commands as
-plaintext messages.
+Matrix bots sometimes want to offer certain actions that users can take. Most
+bot interaction currently happens by having the user type commands as plaintext
+messages. [MSC4391] introduces structured commands to help with that, but
+sometimes it would be easier if the bot offered options directly in a message
+rather than requiring the user to type a command.
 
 [MSC4391]: https://github.com/matrix-org/matrix-spec-proposals/pull/4391
 
@@ -16,42 +18,60 @@ the following fields:
 * `icon` - an object that has `emoji` and/or `url`/`file` fields to be used as a
   graphical icon in the button. An `info` object with image info MAY be included
   if `url` is specified.
-* `color` - the background color for the button as a 6-character hex color
-  prefixed with `#`.
-* `disabled` - a boolean indicating the button can't be pressed.
-  Defaults to `false`.
+* `style` - a string describing the style of button.
 * `row` - an integer for suggested layout of the buttons.
 * `action` - an object describing what the client should do when the user
   presses the button. See below for details.
+* `target_users` - a list of user IDs who are allowed to click the buttons.
 
-`id` and `action` are always required. One of `label` or `icon` MUST also be
-present. Buttons which are missing required fields or have invalid types for
-known fields SHOULD be ignored.
+`id` is always required. One of `label` or `icon` MUST also be present. Buttons
+which are missing required fields SHOULD be ignored.
 
 The `label` field is intentionally plain text rather than an `m.text` mixin with
 formatting, as most formatting is unnecessary and would significantly complicate
-rendering of buttons.
+rendering of buttons. Clients MAY limit the length of the label when rendering.
+Bots SHOULD keep labels short (below 40 characters), but no hard limit is defined.
 
 The `url`, `file` and `info` fields of `icon` work as in normal image messages,
-which means only `mxc://` URIs are allowed. Non-square icons SHOULD include
+which means only `mxc://` URIs are allowed, `file` is used for encrypted images,
+and `info` contains optional image info. Non-square icons SHOULD include
 dimensions in `info`. Clients MAY assume icons with no dimensions are squares in
 order to pre-calculate the button layout.
 
 `emoji` in `icon` is a single emoji grapheme cluster. Clients MAY ignore or cut
-off the string if it contains unexpected strings.
+off the string if it is not an emoji or contains more than one cluster. If both
+`emoji` and an image are specified as icons, the image takes priority, but the
+emoji MAY be used as a fallback before loading the image and in contexts where
+images can't be rendered.
 
-The buttons in a message MAY be edited with normal edits. Only the buttons
-included in the latest revision of a message are considered valid. Clients
-SHOULD NOT allow pressing buttons in views like edit history.
+`style` is an enum. The values defined by this MSC are `primary`, `secondary`,
+`success`, `warning` and `danger`. As a baseline, `success` is green, `warning`
+is yellow/orange and `danger` is red. However, clients MAY choose completely
+different colors for accessibility reasons. The shades are also left as client
+implementation details. If `style` is unset or the value of `style` is not
+recognized, clients should use a neutral style.
 
-Buttons MAY specify an integer `row` value to suggest a layout for the buttons.
-Following the suggested layout is not required: clients MAY simply render the
-buttons in order and wrap whenever they want. Clients SHOULD limit the maximum
-number of rows.
+`row` is the 1-indexed number of the row the button should be placed on. If the
+value is used, it MUST be included in every button in that message. The first
+button's row value MUST be 1. In each consecutive button, the value MUST be
+either equal to or exactly 1 higher than the previous value. Buttons within the
+same row are rendered in the order of the array. Clients MAY ignore the row
+hints entirely.
+
+`target_users` is used to avoid noise from buttons that are only meant for a
+specific user. If the field is specified, clients of users whose ID is not
+listed SHOULD hide or disable all buttons in the message. If the field is
+omitted entirely, all users are allowed to press the buttons.
+
+Messages with buttons MAY be edited as usual. Only the buttons included in the
+latest revision of a message are considered valid. Clients SHOULD NOT allow
+pressing buttons in views like edit history.
 
 ### Button actions
-Buttons can have different kinds of actions. The `action` object MUST have a
-`type` field indicating the type of action. Other fields depend on the type.
+Buttons can have different kinds of actions. When present, the `action` object
+MUST have a `type` field indicating the type of action. Other fields depend on
+the type. The `action` field MAY be omitted entirely to indicate that the button
+is disabled and can't be clicked.
 
 #### `link`
 The `link` type is used for buttons that open a URL, as if the user had clicked
@@ -70,7 +90,8 @@ with the text being copied before actually sending it to the clipboard.
 No feedback is sent to the room when a copy button is clicked.
 
 #### `command`
-The `command` type is used for invoking [MSC4391] commands.
+The `command` type is used for invoking [MSC4391] commands. Actions of this type
+contain the following fields:
 
 * `schema` (required) contains a MSC4391 command description, which means an
   object with a `command` string and optionally a `parameters` array.
@@ -79,24 +100,31 @@ The `command` type is used for invoking [MSC4391] commands.
 * `hide_invoke` (optional) is a boolean indicating whether to use a special
   event type for the invocation rather than a normal `m.room.message`.
 
-When clicked, a command invocation event is sent. Depending on the value of
-the `hide_invoke` field, the event type is either `m.room.message` (visible)
-or `m.bot.command.invoke` (hidden).
+If the command description has any parameters, then the client MUST prompt the
+user to enter values for those parameters when the button is clicked. Clients
+MAY show a confirmation prompt even for parameterless commands.
 
-For both hidden and visible invocations:
+After clicking and filling parameters if applicable, a command invocation event
+is sent. Depending on the value of the `hide_invoke` field, the event type is
+either `m.room.message` (visible) or `m.bot.command.invoke` (hidden).
 
-* `m.mentions` contains the user ID of the button message sender and nothing else.
-* `m.button_press` is an object with the event ID and button ID of the pressed button,
+For both hidden and visible invocations, the event content MUST have the
+following fields:
+
+* `m.mentions` with the user ID of the sender of the message that contained
+  the button and nothing else, e.g. `{"user_ids": ["@bot:example.com"]}`
+* `m.button_press` with the event ID and button ID of the pressed button,
   e.g. `{"event_id": "$base64eventid", "button_id": "opaquestring"}`
-* `m.bot.command` contains the command name and arguments (if any), as per [MSC4391].
+* `m.bot.command` with the command name and arguments (if any), as per [MSC4391],
+  e.g. `{"command": "meow", "arguments": {"count": 5}}`
 
 For visible invocations only, the event also contains `"msgtype": "m.text"` and
 an appropriate `body` describing the button press and/or command. The exact
 contents of the body are not defined and MUST NOT be relied on by bots handling
 button presses.
 
-Clients MAY show a prompt with the command and arguments being sent before
-sending the event to the room.
+One possible format for the body is `Clicked "<button label>"` plus the values
+of the parameters, e.g. `Clicked "Meow" with count=5`.
 
 #### Future types
 A future MSC could add a more generic `event` action to send freeform events.
