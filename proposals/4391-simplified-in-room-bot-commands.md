@@ -154,6 +154,13 @@ A client may show the arguments and commands similar to Discord:
 
 ![](./images/4332-discord-example.png)
 
+#### Static default parameter values
+
+The parameter description objects MAY specify a `static_default_value` property,
+alongside `schema`, which clients SHOULD pre-fill into the appropriate input
+fields in UI. The value of the `static_default_value` property SHOULD match the
+parameter's `schema`.
+
 #### Invariants of command descriptions
 
 - A command description with parameters that have duplicate keys is invalid and
@@ -180,6 +187,10 @@ A client may show the arguments and commands similar to Discord:
   property of the command description AND the mxid of the sender. This is in
   order to ensure that command descriptions are deduplicated and conflict free
   between different bots.
+
+- A command description with a parameter specifying a `static_default_value`
+  that does not match the associated `schema` is invalid and SHOULD be hidden by
+  clients.
 
 ### Command invocation
 
