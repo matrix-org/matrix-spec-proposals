@@ -184,7 +184,7 @@ if the requesting server may access a room’s stripped state.
 All checks use the room’s current state.
 
 1.  If the requesting server is ACLed from the room, deny.
-2.  If the server has at least one user joined to the room, allow.
+2.  If the server has at least one user joined or invited to the room, allow.
 3.  If the room is `restricted`, and the requesting *server* [satisfies the join
     conditions](#servers-and-join-conditions), allow.
 4.  Otherwise, proceed through the [visibility checks for users](#Visibility-checks), treating the server as an
