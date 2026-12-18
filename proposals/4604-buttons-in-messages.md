@@ -183,12 +183,6 @@ action.
 ### Examples
 TODO
 
-### Extensions to MSC4391
-#### Default parameter values
-The parameter objects MAY specify a `default_value` next to `schema`, which
-clients SHOULD pre-fill into the appropriate input fields. The type of the
-field is the same as what the argument would be sent as in an invocation.
-
 ## Potential issues
 None identified yet.
 
