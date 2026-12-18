@@ -172,6 +172,9 @@ button presses.
 One possible format for the body is `Clicked "<button label>"` plus the values
 of the parameters, e.g. `Clicked "Meow" with count=5`.
 
+If the button being clicked is in a thread, the invoke event MUST include a
+`m.thread` relation to be sent in the same thread.
+
 #### Future types
 A future MSC could add a more generic `event` action to send freeform events.
 However, that is harder to do safely, so this MSC only defines the `command`
