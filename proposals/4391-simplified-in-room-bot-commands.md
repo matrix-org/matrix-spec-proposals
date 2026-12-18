@@ -236,6 +236,13 @@ future conflicts with built-in commands. From an implementation perspective,
 clients might cause their built-in commands to always take precedence over any
 bot's commands to avoid users becoming confused.
 
+#### Hidden invocations
+
+The top level of a command description MAY specify `"hide_invocation": true` to
+have the command invocation sent as an `m.bot.command_invocation` event instead
+of a normal message. No `msgtype` or `body` is included in these events, but
+other properties are kept as-is.
+
 ### Type schema
 
 > [!NOTE]
@@ -365,8 +372,10 @@ profile of the sender that registered the command.
 ## Unstable prefix
 
 While this proposal is not considered stable, implementations should use
-`org.matrix.msc4391.command_description` in place of `m.bot.command_description`
-and `org.matrix.msc4391.command` in place of `m.bot.command`.
+`org.matrix.msc4391.command_description` in place of
+`m.bot.command_description`, `org.matrix.msc4391.command_invocation` in place of
+`m.bot.command_invocation`, and `org.matrix.msc4391.command` in place of
+`m.bot.command`.
 
 ## Dependencies
 
