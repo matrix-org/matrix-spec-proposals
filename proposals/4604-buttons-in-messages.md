@@ -105,9 +105,9 @@ No feedback is sent to the room when a copy button is clicked.
 
 #### `command`
 The `command` type is used for invoking [MSC4391] commands. The action object
-contains a command description defined by MSC4391 and the [extensions](#extensions-to-msc4391)
-below. In other words, a `command` string is required, and a `parameters`
-array and `hide_invoke` boolean are allowed.
+contains a command description defined by MSC4391. In other words, a `command`
+string is required, and a `parameters` array and `hide_invocation` boolean are
+allowed.
 
 ```json
 {
@@ -120,7 +120,7 @@ array and `hide_invoke` boolean are allowed.
       "description": { "m.text": [{ "body": "Number of meows to send" }] }
     }
   ],
-  "hide_invoke": true
+  "hide_invocation": true
 }
 ```
 
@@ -129,8 +129,8 @@ user to enter values for those parameters when the button is clicked. Clients
 MAY show a confirmation prompt even for parameterless commands.
 
 After clicking and filling parameters if applicable, a command invocation event
-is sent. Depending on the value of the `hide_invoke` field, the event type is
-either `m.room.message` (visible) or `m.bot.command.invoke` (hidden).
+is sent. Depending on the value of the `hide_invocation` field, the event type is
+either `m.room.message` (visible) or `m.bot.command_invocation` (hidden).
 
 For both hidden and visible invocations, the event content MUST have the
 following fields:
@@ -145,7 +145,7 @@ would result in the following event:
 
 ```json
 {
-  "type": "m.bot.command.invoke",
+  "type": "m.bot.command_invocation",
   "content": {
     "m.mentions": {
       "user_ids": ["@cat:maunium.net"],
@@ -184,21 +184,10 @@ action.
 TODO
 
 ### Extensions to MSC4391
-#### Hidden invocations
-The top level of a command description MAY specify `"hide_invoke": true` to
-have the command invocation sent as a `m.bot.command.invoke` event instead of
-a normal message. No `msgtype` or `body` is included in these events, but other
-fields are kept as-is.
-
 #### Default parameter values
 The parameter objects MAY specify a `default_value` next to `schema`, which
 clients SHOULD pre-fill into the appropriate input fields. The type of the
 field is the same as what the argument would be sent as in an invocation.
-
-#### Enum labels
-`literal` schemas MAY include a new `label` field containing a string to use
-if an union of literals is rendered as a dropdown or other such UI element.
-The label is not used for anything else than rendering the input form.
 
 ## Potential issues
 None identified yet.
@@ -229,8 +218,9 @@ The following unstable prefixes can be used while this MSC is not accepted:
 
 * `m.buttons` -> `com.beeper.msc4604.buttons`
 * `m.button_press` -> `com.beeper.msc4604.button_press`
-* `m.bot.command.invoke` -> `com.beeper.msc4604.command.invoke`
-* `m.bot.command` is inherited from [MSC4391] and uses `org.matrix.msc4391.command`.
+* `m.bot.command` and `m.bot.command_invocation` are inherited from [MSC4391]
+  and use `org.matrix.msc4391.command` and `org.matrix.msc4391.command_invocation`
+  respectively.
 
 ## Dependencies
 The command action is built on [MSC4391], which has not been accepted into the
