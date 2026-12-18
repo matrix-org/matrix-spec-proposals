@@ -82,6 +82,13 @@ a `matrix.to` URL) SHOULD be applied to button links as well.
 
 No feedback is sent to the room when a link button is clicked.
 
+```json
+{
+  "type": "link",
+  "url": "https://matrix.org"
+}
+```
+
 #### `copy`
 The `copy` type copies the string in the `text` field to the system clipboard.
 The `text` field is required and MUST be a string. Clients SHOULD show a prompt
@@ -89,16 +96,33 @@ with the text being copied before actually sending it to the clipboard.
 
 No feedback is sent to the room when a copy button is clicked.
 
-#### `command`
-The `command` type is used for invoking [MSC4391] commands. Actions of this type
-contain the following fields:
+```json
+{
+  "type": "copy",
+  "text": "123456"
+}
+```
 
-* `schema` (required) contains a MSC4391 command description, which means an
-  object with a `command` string and optionally a `parameters` array.
-* `default_arguments` (optional) contains an object with default values for the
-  parameters defined in the schema.
-* `hide_invoke` (optional) is a boolean indicating whether to use a special
-  event type for the invocation rather than a normal `m.room.message`.
+#### `command`
+The `command` type is used for invoking [MSC4391] commands. The action object
+contains a command description defined by MSC4391 and the [extensions](#extensions-to-msc4391)
+below. In other words, a `command` string is required, and a `parameters`
+array and `hide_invoke` boolean are allowed.
+
+```json
+{
+  "type": "command",
+  "command": "meow",
+  "parameters": [
+    {
+      "key": "count",
+      "schema": { "schema_type": "primitive", "type": "integer" },
+      "description": { "m.text": [{ "body": "Number of meows to send" }] }
+    }
+  ],
+  "hide_invoke": true
+}
+```
 
 If the command description has any parameters, then the client MUST prompt the
 user to enter values for those parameters when the button is clicked. Clients
@@ -112,11 +136,33 @@ For both hidden and visible invocations, the event content MUST have the
 following fields:
 
 * `m.mentions` with the user ID of the sender of the message that contained
-  the button and nothing else, e.g. `{"user_ids": ["@bot:example.com"]}`
-* `m.button_press` with the event ID and button ID of the pressed button,
-  e.g. `{"event_id": "$base64eventid", "button_id": "opaquestring"}`
-* `m.bot.command` with the command name and arguments (if any), as per [MSC4391],
-  e.g. `{"command": "meow", "arguments": {"count": 5}}`
+  the button and nothing else.
+* `m.button_press` with the event ID and button ID of the pressed button.
+* `m.bot.command` with the command name and arguments (if any), as per [MSC4391].
+
+For example, clicking the command above and entering 5 in the argument prompt
+would result in the following event:
+
+```json
+{
+  "type": "m.bot.command.invoke",
+  "content": {
+    "m.mentions": {
+      "user_ids": ["@cat:maunium.net"],
+    },
+    "m.button_press": {
+      "event_id": "$GJJhwK0M1kjpLD4cl0DoIfISC9IGzAcL3586Qrv8-KA",
+      "button_id": "meowbtn"
+    },
+    "m.bot.command": {
+      "command": "meow",
+      "arguments": {
+        "count": 5
+      }
+    }
+  }
+}
+```
 
 For visible invocations only, the event also contains `"msgtype": "m.text"` and
 an appropriate `body` describing the button press and/or command. The exact
@@ -130,6 +176,26 @@ of the parameters, e.g. `Clicked "Meow" with count=5`.
 A future MSC could add a more generic `event` action to send freeform events.
 However, that is harder to do safely, so this MSC only defines the `command`
 action.
+
+### Examples
+TODO
+
+### Extensions to MSC4391
+#### Hidden invocations
+The top level of a command description MAY specify `"hide_invoke": true` to
+have the command invocation sent as a `m.bot.command.invoke` event instead of
+a normal message. No `msgtype` or `body` is included in these events, but other
+fields are kept as-is.
+
+#### Default parameter values
+The parameter objects MAY specify a `default_value` next to `schema`, which
+clients SHOULD pre-fill into the appropriate input fields. The type of the
+field is the same as what the argument would be sent as in an invocation.
+
+#### Enum labels
+`literal` schemas MAY include a new `label` field containing a string to use
+if an union of literals is rendered as a dropdown or other such UI element.
+The label is not used for anything else than rendering the input form.
 
 ## Potential issues
 None identified yet.
@@ -153,7 +219,7 @@ other actions than sending a new reaction.
 This MSC creates a way for users and bots to trigger other users to send new
 events to a room. This is considered safe enough, as the events are limited to
 command invocations with specific fields. The buttons do not enable sending
-arbitrary event types not custom top-level content fields.
+arbitrary event types nor custom top-level content fields.
 
 ## Unstable prefix
 The following unstable prefixes can be used while this MSC is not accepted:
