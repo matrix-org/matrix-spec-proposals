@@ -295,6 +295,9 @@ schema described by the property `schema_type`:
   and the type of the literal value with the `literal_type` property.
   - For simplicity only `boolean`, `integer`, and `string` may be provided for
     the `value` property. This may be extended in future if need is found.
+  - The `literal` schema type MAY include a `label` property containing a string
+    to use in UI elements, such as if an union of literals is rendered as a
+    dropdown.
 
 > [!TIP]
 >
