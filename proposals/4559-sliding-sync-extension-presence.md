@@ -222,6 +222,10 @@ Once this proposal completes FCP, servers may advertise support for the stable i
 `org.continuwuity.presence_v2.msc4559.stable` in `unstable_features`; clients may use this while they are waiting for
 the server to adopt a version of the spec that includes it.
 
+## Dependencies
+
+This proposal depends on [MSC4532: Revised Social Presence][MSC4532].
+
 [MSC4186]: https://github.com/matrix-org/matrix-spec-proposals/blob/main/proposals/4186-simplified-sliding-sync.md
 [MSC4495]: https://github.com/matrix-org/matrix-spec-proposals/pull/4495
 [MSC4508]: https://github.com/matrix-org/matrix-spec-proposals/blob/main/proposals/4508-sliding-sync-extension-typing.md
