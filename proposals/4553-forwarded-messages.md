@@ -61,9 +61,12 @@ The sender MUST set its own top-level `m.mentions`, which stops legacy push rule
 MUST NOT mention the original sender just because the event attributes them. The sender MAY add its own
 `m.relates_to`, for example to send the forward as a reply or in a thread.
 
-Media fields, including `file`, are copied as they are, even into an unencrypted room. This exposes the media's
-decryption key to that room, which is intended: the forwarding user is sharing that media, and clients do not need to
-upload it again.
+Media fields are copied unchanged, even into an unencrypted room. For
+[encrypted attachments](https://spec.matrix.org/v1.19/client-server-api/#sending-encrypted-attachments),
+this shares the decryption keys with the destination room without requiring the sender to upload the media again.
+
+Clients, bridges, bots and other consumers should support media decryption even if they do not support encrypted
+rooms. Otherwise, they cannot display or process forwarded encrypted attachments.
 
 ### Rendering
 
