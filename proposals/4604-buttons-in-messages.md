@@ -180,8 +180,201 @@ A future MSC could add a more generic `event` action to send freeform events.
 However, that is harder to do safely, so this MSC only defines the `command`
 action.
 
-### Examples
-TODO
+### Example
+<details>
+<summary>Button kitchen sink message</summary>
+
+```json
+{
+  "msgtype": "m.text",
+  "body": "Button example",
+  "m.mentions": {},
+  "m.buttons": [
+    {
+      "action": {
+        "type": "command",
+        "command": "click visible"
+      },
+      "id": "click-visible",
+      "label": "Send a visible click",
+      "row": 1,
+      "style": "primary"
+    },
+    {
+      "action": {
+        "type": "command",
+        "command": "click invisible",
+        "hide_invocation": true
+      },
+      "id": "click-invisible",
+      "label": "Send an invisible click",
+      "row": 1,
+      "style": "secondary"
+    },
+    {
+      "action": {
+        "type": "command",
+        "command": "click parameters",
+        "parameters": [
+          {
+            "key": "meows",
+            "schema": {
+              "schema_type": "primitive",
+              "type": "integer"
+            }
+          }
+        ]
+      },
+      "id": "send-params",
+      "label": "Send with parameters",
+      "row": 1,
+      "style": "success"
+    },
+    {
+      "action": {
+        "type": "copy",
+        "text": "meow"
+      },
+      "id": "copy-meow",
+      "label": "Copy text",
+      "icon": {
+        "emoji": "🤔",
+        "url": "mxc://maunium.net/uZewlCYOukCsKbWADwlPkadD"
+      },
+      "row": 2,
+      "style": "warning"
+    },
+    {
+      "id": "disabled-button",
+      "label": "Disabled",
+      "icon": {
+        "emoji": "❌️"
+      },
+      "row": 2,
+      "style": "danger"
+    },
+    {
+      "action": {
+        "type": "command",
+        "command": "issue",
+        "parameters": [
+          {
+            "key": "title",
+            "schema": {
+              "schema_type": "primitive",
+              "type": "string"
+            }
+          },
+          {
+            "key": "description",
+            "schema": {
+              "schema_type": "primitive",
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "id": "open-issue",
+      "icon": {
+        "url": "mxc://erwanleboucher.dev/ADXnGFcQGPSKHUK3FjPRqnHbB7zc8aTp",
+        "info": { "w": 111, "h": 58 }
+      },
+      "row": 2
+    },
+    {
+      "action": {
+        "type": "link",
+        "url": "https://matrix.org"
+      },
+      "id": "with-link",
+      "label": "Open link",
+      "icon": {
+        "url": "mxc://maunium.net/kKGrQUNNBIJofkbXdzorwGjj"
+      },
+      "row": 2
+    }
+  ]
+}
+```
+
+</details>
+
+Clicks for the above example message:
+
+<details>
+<summary>Click of <code>click-visible</code></summary>
+
+```json
+{
+  "type": "m.room.message",
+  "content": {
+    "msgtype": "m.text",
+    "body": "Clicked \"Send a visible click\"",
+    "m.mentions": {
+      "user_ids": [ "@bot:example.com" ]
+    },
+    "m.bot.command": {
+      "command": "click visible"
+    },
+    "m.button_press": {
+      "button_id": "click-visible",
+      "event_id": "$gsNRX30UMq7BEGyEWIeoz6zPibvqNlRr7rSMNdqv2Ps"
+    }
+  }
+}
+```
+
+</details>
+<details>
+<summary>Click of <code>click-invisible</code></summary>
+
+```json
+{
+  "type": "m.bot.command_invocation",
+  "content": {
+    "m.mentions": {
+      "user_ids": [ "@bot:example.com" ]
+    },
+    "m.bot.command": {
+      "command": "click invisible"
+    },
+    "m.button_press": {
+      "button_id": "click-invisible",
+      "event_id": "$gsNRX30UMq7BEGyEWIeoz6zPibvqNlRr7rSMNdqv2Ps"
+    }
+  }
+}
+```
+
+</details>
+<details>
+<summary>Click of <code>open-issue</code></summary>
+
+```json
+{
+  "type": "m.room.message",
+  "content": {
+    "msgtype": "m.text",
+    "body": "Clicked `open-issue` with title=meow and description=\"the examples in MSC4604 have too few meows\"",
+    "m.mentions": {
+      "user_ids": [ "@bot:example.com" ]
+    },
+    "m.bot.command": {
+      "command": "issue",
+      "arguments": {
+        "title": "meow",
+        "description": "the examples in MSC4604 have too few meows"
+      }
+    },
+    "m.button_press": {
+      "button_id": "open-issue",
+      "event_id": "$gsNRX30UMq7BEGyEWIeoz6zPibvqNlRr7rSMNdqv2Ps"
+    }
+  }
+}
+```
+
+</details>
 
 ## Potential issues
 None identified yet.
