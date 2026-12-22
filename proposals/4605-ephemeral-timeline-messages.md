@@ -122,7 +122,7 @@ relative to normal room events.
 the recipient may be impossible to order reliably.
 
 Like all other timeline ordering in Matrix, it is up to the client to determine a heuristic which adequately determines
-where to place whispers in the timeline, including when recieving a large batch of events on first sync.
+where to place whispers in the timeline, including when receiving a large batch of events on first sync.
 
 ### No delivery guarantees
 
@@ -141,7 +141,7 @@ eliminate this problem for devices not actively syncing when a whisper was sent.
 ### Arbitrary event types
 
 Because any event may be wrapped in `m.whisper`, not just `m.room.message`, it is left to the clients to determine what
-events have undesireable side-effects and hide them.
+events have undesirable side-effects and hide them.
 
 ### Computational expense
 
