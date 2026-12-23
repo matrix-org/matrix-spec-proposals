@@ -15,22 +15,23 @@ The contained event SHOULD be a `m.room.message`. Other event types are not forb
 only render whispers that lack side effects (for example, a whispered `m.reaction` MAY be ignored). Clients SHOULD
 ensure whispered events are visually distinct when rendering them in the timeline.
 
-In end-to-end encrypted rooms, `m.whisper` SHOULD be encrypted as an [`m.room.encrypted`] event using [Olm] before being
-sent. For encrypted whispers, the `room_id` is removed from the contents and instead moved to the top level in
-plaintext. This is required so servers can [authorize](#authorizing-whispers) whispers.
+For messages contained within whispers, clients MAY honor `m.mentions`.
+
+#### End-to-end Encryption
+
+In end-to-end encrypted rooms, the encapsulated event SHOULD be encrypted as an [`m.room.encrypted`] event using [Olm].
+The remainder of the top level fields are preserved.
 
 When referencing rooms with encryption disabled, whispers SHOULD NOT be encrypted.
 
-For messages contained within whispers, clients MAY honor `m.mentions`.
-
 #### Properties
 
-| Name               | Type         | Description                                                                                |
-| ------------------ | ------------ | ------------------------------------------------------------------------------------------ |
-| `origin_client_ts` | `integer`    | **Required:** Timestamp (in milliseconds) on originating client when this event was sent.  |
-| `room_id`          | `Room ID`    | The ID of the room this whisper is intended to be displayed in. Required when unencrypted. |
-| `type`             | `string`     | **Required:** The type of the encapsulated event.                                          |
-| `content`          | `object`     | **Required:** The body of the encapsulated event.                                          |
+| Name               | Type         | Description                                                                               |
+| ------------------ | ------------ | ----------------------------------------------------------------------------------------- |
+| `origin_client_ts` | `integer`    | **Required:** Timestamp (in milliseconds) on originating client when this event was sent. |
+| `room_id`          | `Room ID`    | **Required:** The ID of the room this whisper is intended to be displayed in.             |
+| `type`             | `string`     | **Required:** The type of the encapsulated event.                                         |
+| `content`          | `object`     | **Required:** The body of the encapsulated event.                                         |
 
 #### Example
 
@@ -60,15 +61,19 @@ Encrypted whisper:
     "sender": "@logn:zirco.dev",
     "type": "m.whisper",
     "content": {
-        "algorithm": "m.olm.v1.curve25519-aes-sha2",
-        "sender_key": "<sender_curve25519_key>",
-        "ciphertext": {
-            "<device_curve25519_key>": {
-                "type": 0,
-                "body": "<base64_encoded_olm_message>"
+        "origin_client_ts": 1797903802495,
+        "room_id": "!nexy-EHE-ZDufJbaJZwNc4OpwMkjIR3Jcwp90ylObV4",
+        "type": "m.room.encrypted",
+        "content": {
+            "algorithm": "m.olm.v1.curve25519-aes-sha2",
+            "sender_key": "<sender_curve25519_key>",
+            "ciphertext": {
+                "<device_curve25519_key>": {
+                    "type": 0,
+                    "body": "<base64_encoded_olm_message>"
+                }
             }
-        },
-        "room_id": "!nexy-EHE-ZDufJbaJZwNc4OpwMkjIR3Jcwp90ylObV4" // added to whispers only
+        }
     }
 }
 ```
@@ -96,11 +101,6 @@ replied-to event.
 
 To prevent users from receiving abusive content in whispers, sending them is restricted to the `events["m.whisper"]`
 power level.
-
-> [!WARNING]
-> When handling encrypted whispers, clients must be sure to use the top-level `room_id` and not any room ID specified
-> within the ciphertext, which was inaccessible to the server during this check. Whispers MUST NOT be displayed in any
-> other room.
 
 When the sender calls [`/sendToDevice`] with the `m.whisper` event type, the server SHOULD evaluate the following.
 - The sending user is a member of the listed `room_id`, and
@@ -183,6 +183,11 @@ to bots that are trusted by room moderators. Rooms that want to allow user-to-us
 The `m.room.power_levels` schema could be updated to have a top level key for `whisper`, but this would require a room
 version breaking change. For this reason, this proposal restricts the required authorization changes inside the already
 existing `events`.
+
+### Encrypt the entire EDU
+
+An earlier version of this proposal encrypted the entire `m.whisper` EDU, including metadata. This was changed to wrap
+an encrypted event to provide required metadata so the server can authorize EDUs.
 
 ### Custom EDU type
 
