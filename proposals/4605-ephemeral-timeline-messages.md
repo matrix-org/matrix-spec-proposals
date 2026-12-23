@@ -12,8 +12,8 @@ Whispers can be utilized by bots to share command responses, and even by users f
 The `m.whisper` event type encapsulates a standard room event, which is then sent as a [to-device event][TDM] (TDM).
 
 The contained event SHOULD be a `m.room.message`. Other event types are not forbidden, so clients should be cautious and
-only render whispers that lack side effects (for example, a whispered `m.reaction` MAY be ignored). Clients should
-ensure whispered events are visually distinct.
+only render whispers that lack side effects (for example, a whispered `m.reaction` MAY be ignored). Clients SHOULD
+ensure whispered events are visually distinct when rendering them in the timeline.
 
 In end-to-end encrypted rooms, `m.whisper` SHOULD be encrypted as an [`m.room.encrypted`] event using [Olm] before being
 sent. For encrypted whispers, the `room_id` is removed from the contents and instead moved to the top level in
@@ -110,6 +110,11 @@ If one of the above conditions is false, the sending server SHOULD reject the re
 
 When a client receives a whisper, the client MUST perform the same checks at the time of receipt, dropping the whisper
 if either of the above conditions are false.
+
+### Ignored users
+
+Servers SHOULD NOT sync to clients whispers received from users that the target has [ignored][ignores]. Clients SHOULD
+additionally hide whispers from ignored users if any are received.
 
 ## Potential issues
 
@@ -228,4 +233,5 @@ None.
 [`GET /_matrix/client/versions`]: https://spec.matrix.org/v1.18/client-server-api/#get_matrixclientversions
 [MSC2477]: https://github.com/matrix-org/matrix-spec-proposals/pull/2477
 [MSC3673]: https://github.com/matrix-org/matrix-spec-proposals/pull/3673
+[ignores]: https://spec.matrix.org/v1.20/client-server-api/#ignoring-users
 
