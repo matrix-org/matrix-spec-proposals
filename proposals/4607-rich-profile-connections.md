@@ -1,4 +1,4 @@
-# MSCVVVV: Icons, display text and formatting for profile connections
+# MSC4607: Icons, display text and formatting for profile connections
 
 [MSC4462](https://github.com/matrix-org/matrix-spec-proposals/pull/4462) adds `m.connections`, a
 profile field listing links a user wants to show on their profile: their website, Fediverse account,
@@ -237,11 +237,11 @@ MSC4462's unstable `fyi.cisnt.connections` field:
 
 | Stable | Unstable |
 |---|---|
-| `platform` | `org.matrix.mscVVVV.platform` |
-| `icon` | `org.matrix.mscVVVV.icon` |
-| `value` | `org.matrix.mscVVVV.value` |
-| `formatted_description` | `org.matrix.mscVVVV.formatted_description` |
-| `formatted_value` | `org.matrix.mscVVVV.formatted_value` |
+| `platform` | `org.matrix.msc4607.platform` |
+| `icon` | `org.matrix.msc4607.icon` |
+| `value` | `org.matrix.msc4607.value` |
+| `formatted_description` | `org.matrix.msc4607.formatted_description` |
+| `formatted_value` | `org.matrix.msc4607.formatted_value` |
 
 ## Dependencies
 
