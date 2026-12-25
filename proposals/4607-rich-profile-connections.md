@@ -112,6 +112,20 @@ Because a profile can have up to 20 connections, the limits are lower than MSC45
 `formatted_body` is at most 512 bytes and contains at most 5 images, with tags nested at most 10
 levels deep. `value` is at most 200 characters, the same as MSC4462's limit for `description`.
 
+### Display form of `value`
+
+When a connection is an account on another network, `value` SHOULD be the account's handle in the
+form that network's own apps show it, so that clients can show it as-is without knowing each
+network's conventions. For example:
+
+| Platform | `value` |
+|---|---|
+| `activitypub` | `@alice@mastodon.social` |
+| `atproto` | `@alice.bsky.social` |
+| `nostr` | `alice@example.com` (a verified NIP-05 identifier, with no leading `@`), or the `npub` when there is none |
+
+Clients SHOULD NOT add, remove or rewrite prefixes such as `@` in `value`.
+
 ### Platform identifiers
 
 `platform` is an open set of identifiers, like `protocol.id` in
