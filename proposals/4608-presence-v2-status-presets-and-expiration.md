@@ -14,11 +14,15 @@ Additionally, `m.presence.persistent` events MAY contain an additional property 
 	"presets": [
 		{
 			"state_override": "busy",
-			"status": "Out to lunch 🍱"
+			"status": {
+				"msg": "Out to lunch 🍱"
+			}
 		},
 		{
 			"state_override": "busy",
-			"status": "Conjuring 🔮"
+			"status": {
+				"msg": "Conjuring 🔮"
+			}
 		}
 	]
 }
@@ -28,7 +32,9 @@ Additionally, `m.presence.persistent` events MAY contain an additional property 
 ```json
 {
 	"state_override": "busy",
-	"status": "Full moon 🐺",
+	"status": {
+		"msg": "Full moon 🐺"
+	},
 	"expiration": 1798442645744
 }
 ```
