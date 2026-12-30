@@ -23,7 +23,7 @@ Unlike with m.room.encrypted, the encrypted payload of m.room.encrypted_relation
 
 Clients MUST ignore m.room.encrypted_relation events whose decrypted type is not in this list. Otherwise, users could bypass the power level of m.room.encrypted by sending e.g. an m.room.message this way.
 
-Later MSCs could also be added to this list:
+Later MSCs may extend this list, for example with:
 
 - m.beacon
 - m.thread.name (unstable: moe.crafty.matrix.thread_name)
@@ -72,7 +72,7 @@ Servers can not verified the encrypted event type. Restricting the allowed types
 
 A flag in the m.room.encrypted content, such as "m.priority": "low", could also be evaluated by push rules, but power levels only check the event type. Supporting it there would require changes on the server side and might require a new room version.
 
-Edits must have the same type as the original event and can therefor not sent via m.room.encrypted_relation.
+Edits must have the same type as the original event and can therefor not be sent as m.room.encrypted_relation.
 
 ## Unstable prefix
 
