@@ -64,6 +64,10 @@ Clients MUST still accept m.poll.response events sent as m.room.encrypted, and S
 
 Adding a different type leaks a small amount of metadata. An attacker can now distinguish between a normal message and a relation to a message, and could guess whether it is a reaction or a poll response. For reactions this is still an improvement as the key is now encrypted.
 
+## Security considerations
+
+Servers can not verified the encrypted event type. Restricting the allowed types only relies on correct client behavior.
+
 ## Alternatives
 
 A flag in the m.room.encrypted content, such as "m.priority": "low", could also be evaluated by push rules, but power levels only check the event type. Supporting it there would require changes on the server side and might require a new room version.
