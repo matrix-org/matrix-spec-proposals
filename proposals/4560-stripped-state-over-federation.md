@@ -273,7 +273,7 @@ extensible than the current summary endpoint and easier to implement than federa
 
 ## Allow any state event type in public rooms
 
-The whitelist of allowed stripped state event types applies to public rooms, even though anyone can join and acess the
+The whitelist of allowed stripped state event types applies to public rooms, even though anyone can join and access the
 room’s state anyway. Requesting arbitrary state events is nonetheless forbidden by this proposal. This is primarily for
 the sake of consistency – it should certainly not be possible to access arbitrary state for `knock` and
 `knock_restricted` rooms – but also to avoid exposing all past and future state event types to public room spiders
