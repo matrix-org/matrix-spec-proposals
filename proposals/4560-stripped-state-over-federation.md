@@ -34,7 +34,7 @@ vendor-specific state events, as they see fit.
 
 ## Client-server endpoint
 
-### `QUERY /_matrix/client/v1/stripped_state/{room_id_or_alias}`
+### `POST /_matrix/client/v1/stripped_state/{room_id_or_alias}`
 
 | Rate limited | Requires authentication |
 |--------------|-------------------------|
@@ -135,7 +135,7 @@ server developers are encouraged to consider the security and user experience tr
 
 ## Federation endpoint
 
-### `QUERY /_matrix/federation/v1/stripped_state/{room_id}`
+### `POST /_matrix/federation/v1/stripped_state/{room_id}`
 
 This endpoint allows servers to ask other servers for a room’s stripped state.
 
