@@ -120,6 +120,44 @@ There are therefore no checks that the new device can usefully perform after sca
 `m.login.protocols` message from the existing device before starting the login, as described in step 1 below, since
 that is what tells it both the homeserver to use and which login protocols the existing device supports.
 
+### Sending messages over the secure channel
+
+The devices exchange messages using the `SecureSend` and `SecureReceive` operations of the secure channel from
+[MSC4388].
+
+[MSC4388] does not define what those operations take and return, nor how a payload is encoded in the rendezvous session
+once the secure channel has been established. This proposal defines them as follows.
+
+`SecureSend` takes a sequence of bytes, the **Plaintext**. The device seals it using its sending context, and sends the
+result encoded as unpadded Base64 as the `data` payload of the rendezvous session:
+
+```
+TaggedCiphertext := Context_Send.Seal(Aad, Plaintext)
+Data := UnpaddedBase64(TaggedCiphertext)
+```
+
+`SecureReceive` returns a sequence of bytes. The device decodes the `data` payload that it receives from the rendezvous
+session, and opens it using its receiving context:
+
+```
+TaggedCiphertext := UnpaddedBase64Decode(Data)
+Plaintext := Context_Receive.Open(Aad, TaggedCiphertext)
+```
+
+The contexts and the additional authentication data `Aad` are those given in the "Secure operations" section of
+[MSC4388]. This is the same encoding that [MSC4388] uses for the **LoginInitiateMessage** and **LoginOkMessage**,
+except that nothing is prepended to the **TaggedCiphertext**.
+
+A `data` payload which is not valid unpadded Base64 cannot be opened, and so is handled in the same way as one for which
+`Open()` fails: the device MUST abort, as described in the "Fail-closed behaviour" section of [MSC4388].
+
+The secure channel does not interpret the **Plaintext**. Each of the messages in the
+[Message reference](#message-reference) is a JSON object, which a device sends by encoding it as UTF-8 and passing the
+result to `SecureSend` as the **Plaintext**. There is no requirement for the JSON to be canonical.
+
+As [MSC4388] limits the `data` payload to 4096 bytes, the **Plaintext** of a message cannot be longer than 3056 bytes:
+4096 characters of unpadded Base64 encode 3072 bytes, of which 16 are the authentication tag that is added by `Seal()`.
+
 ### Login via OAuth 2.0 device authorization flow
 
 In this section the sequence of steps depends on whether the new device generated or scanned the QR code from [MSC4388].
@@ -133,7 +171,8 @@ waits.
 Unfortunately, this can make it hard to read what is going on. Sequence diagrams are included for both variants after
 the steps are described.
 
-We use the `SecureSend` and `SecureReceive` operations from [MSC4388] which are sent via the out-of-band channel.
+We use the `SecureSend` and `SecureReceive` operations from [MSC4388] which are sent via the out-of-band channel, as
+described in [Sending messages over the secure channel](#sending-messages-over-the-secure-channel).
 
 #### 1. Homeserver discovery and available protocols
 
@@ -726,7 +765,8 @@ note over N: All done!
 ## Message reference
 
 These are the messages that are exchanged between the devices via the secure channel to negotiate the sign in and set up
-of E2EE.
+of E2EE. Each message is a JSON object, which is sent as described in
+[Sending messages over the secure channel](#sending-messages-over-the-secure-channel).
 
 Clients MUST ignore any fields in these messages that they do not recognise, and any unrecognised values of
 those fields, so that future MSCs can extend them. For example, an unrecognised entry in `protocols` MUST be
